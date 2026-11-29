@@ -1,4 +1,4 @@
----
+  ---
 name: ChaiAuth
 description: Warm, tactile identity-provider UI. A cream "chai with milk" light theme and an obsidian-and-ember dark theme.
 colors:
