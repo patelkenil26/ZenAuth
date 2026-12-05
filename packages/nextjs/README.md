@@ -37,7 +37,7 @@
 npm install @zenauth/nextjs
 ```
 
-Requires Next.js 15 or later (App Router).
+Requires Next.js 15 or later (App Router) and Node.js 20.19+ or 22.12+.
 
 ## Quick start
 
@@ -45,8 +45,11 @@ Requires Next.js 15 or later (App Router).
 
 In the ZenAuth developer console create an application with:
 
-- **Redirect URI:** `https://your-app.com/api/auth/callback`
-- **Logout redirect URI** (Manage → Settings): `https://your-app.com/`
+- **Redirect URI:** `http://localhost:3000/api/auth/callback`
+- **Logout redirect URI** (Manage → Settings): `http://localhost:3000/`
+
+These must match `ZENAUTH_BASE_URL` exactly. An application has one redirect URI, so create a second
+application for production, with your `https://` address.
 
 ### 2. Install and configure
 

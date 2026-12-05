@@ -14,7 +14,7 @@ export const platformGuides = (backendHost: string): Guide[] => [
     sub: "@zenauth/nextjs runs the whole sign-in on your server. The session is an encrypted httpOnly cookie, so tokens never reach browser JavaScript.",
     blocks: [
       {
-        text: "Register https://your-app.com/api/auth/callback as the redirect URI, and https://your-app.com/ as a logout redirect URI (Developer → Manage → Settings).",
+        text: "For local development register http://localhost:3000/api/auth/callback as the redirect URI and http://localhost:3000/ as a logout redirect URI (Developer → Manage → Settings). Both must match ZENAUTH_BASE_URL. An application has one redirect URI, so create another application for production. Needs Node.js 20.19+ or 22.12+.",
         label: ".env.local",
         code: `ZENAUTH_ISSUER=${backendHost}
 ZENAUTH_CLIENT_ID=...

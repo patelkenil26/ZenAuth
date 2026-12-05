@@ -645,7 +645,7 @@ Retry-After: 42
           <Callout>
             <strong>Required:</strong> set your app&apos;s <em>Application URL</em> in the developer console to the site that
             hosts the form (for example <code className="ca-mono text-primary">https://yourapp.com</code>). ZenAuth only accepts
-            embedded sign-ins from that origin. Also add the same domain to your Turnstile widget for sign-up.
+            embedded sign-ins from that origin. Sign-up and forgot-password also need your domain added to this ZenAuth server's Turnstile widget; without that, link to the hosted pages.
           </Callout>
           <H3 id="embedded-backend-mode">Keep the client secret on your server</H3>
           <Reveal className="mt-4 space-y-5">

@@ -26,7 +26,7 @@
 | | |
 | --- | --- |
 | **Ready-made components** | `<SignIn />`, `<UserButton />`, `<SignedIn>`, `<SignedOut>` |
-| **Embedded forms** | Sign in, sign up and password reset inside your own pages, in your theme |
+| **Embedded forms** | Sign-in inside your own pages, in your theme. Sign-up and password reset too, [on approved domains](#sign-up-and-password-reset-on-your-own-pages) |
 | **Sign-in methods** | Password, Google or GitHub, email code, and two-factor |
 | **Roles and teams** | `user.role` and `user.orgs` from your ZenAuth app |
 | **Single logout** | End the ZenAuth session too, then return to your app |
@@ -85,6 +85,9 @@ const token = await getAccessToken(); // refreshed when about to expire; null wh
 | `<SignIn returnTo? className?>` | Sign-in button. `returnTo` must be a path on your site. |
 | `<UserButton accountUrl? afterSignOutUrl?>` | Avatar menu with the user's details and "Sign out". Renders nothing when signed out. |
 | `<SignedIn>` / `<SignedOut>` | Render children only in that state. |
+| `<SignInForm />`, `<SignUpForm />` | Embedded forms, described below. |
+| `<ForgotPasswordForm />`, `<ResetPasswordForm />`, `<VerifyEmail />` | Account pages on your own site, described below. |
+| `ZenAuthClient` | The framework-independent client the provider is built on. |
 
 `signIn()` never throws: failures (for example ZenAuth being unreachable, or the user cancelling) show up in `error`.
 
@@ -104,6 +107,8 @@ await signOut({ postLogoutRedirectUri: "https://your-app.com/" });
 `<SignInForm />` renders email + password (and optional social buttons) **inside your own page**, in your own theme.
 
 ```tsx
+import { SignInForm } from "@zenauth/react";
+
 <SignInForm
   returnTo="/dashboard"
   providers={["google"]}
@@ -118,9 +123,16 @@ await signOut({ postLogoutRedirectUri: "https://your-app.com/" });
 - **Backend mode:** if your server keeps the client secret (confidential client), pass `getAuthContext` returning the context from your server. The browser posts the credentials to ZenAuth, then navigates to your server's redirect URI with the code; your server finishes the exchange. The PKCE verifier never reaches the browser.
 - **Two-factor** accounts get a code step inside the form (authenticator or backup code). Nothing to configure.
 - **Email code** (passwordless): pass `emailCode` to `<SignInForm />` to offer "Email me a sign-in code". It is the inline replacement for magic links, which would have to leave your page.
-- **Sign-up:** `<SignUpForm turnstileSiteKey="..." />`. ZenAuth requires the Cloudflare Turnstile check for sign-ups: add your site's domain to the widget. The user verifies their email, then signs in.
+- **Sign-up:** `<SignUpForm turnstileSiteKey="..." />`. The user verifies their email, then signs in. See the requirement below.
 - **Headless:** `useZenAuth()` also exposes `signInWithEmailCode`, `sendEmailCode`, `verifyMfa` and `signUp` for fully custom UI.
-- **Not in the forms yet:** password reset (link to the hosted `/forgot-password` page) and passkeys.
+- **Not in the forms yet:** passkeys.
+
+### Sign-up and password reset on your own pages
+
+`<SignUpForm />` and `<ForgotPasswordForm />` are protected by ZenAuth's Cloudflare Turnstile check. They work only
+if whoever runs your ZenAuth server has added your domain to its Turnstile widget and given you the site key.
+Without that, send people to the hosted [sign-up](https://zenauth.kenilpatel.in/register) and
+[forgot password](https://zenauth.kenilpatel.in/forgot-password) pages. `<SignInForm />` does not need it.
 
 ## Login context (device, IP, approximate location)
 
@@ -142,6 +154,8 @@ It is a signed claim of the ID token (`login_context`), delivered to your server
 Emails triggered from your own forms (sign-up verification, password reset, email codes, new-device alerts) go out as **your app**: your name, logo, colour and sender name, with links to your own site. Set **Application URL**, **Sender name**, **Logo URL** and **Brand colour** on your app in the developer console, then add three pages:
 
 ```tsx
+import { ForgotPasswordForm, ResetPasswordForm, VerifyEmail } from "@zenauth/react";
+
 <ForgotPasswordForm turnstileSiteKey={...} />          // /forgot-password
 <ResetPasswordForm token={searchParams.token} />        // /reset-password?token=...  (link in the email)
 <VerifyEmail token={searchParams.token} />              // /verify-email?token=...    (link in the email)

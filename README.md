@@ -11,7 +11,7 @@ and React + Node SDKs to add "Login with ZenAuth" to any app.
 
 [**Live demo**](https://zenauth.kenilpatel.in) · [**Documentation**](https://zenauth.kenilpatel.in/docs) · [**OIDC discovery**](https://auth-api.kenilpatel.in/.well-known/openid-configuration) · [**Deployment guide**](DEPLOYMENT.md)
 
-[![CI/CD](https://github.com/patelkenil26/chaiauth/actions/workflows/deploy.yml/badge.svg)](https://github.com/patelkenil26/chaiauth/actions/workflows/deploy.yml)
+[![CI/CD](https://github.com/patelkenil26/ZenAuth/actions/workflows/deploy.yml/badge.svg)](https://github.com/patelkenil26/ZenAuth/actions/workflows/deploy.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -165,8 +165,8 @@ sequenceDiagram
 
 ```bash
 # 1. Clone and install
-git clone https://github.com/patelkenil26/chaiauth.git
-cd chaiauth
+git clone https://github.com/patelkenil26/ZenAuth.git
+cd ZenAuth
 pnpm install
 
 # 2. Create .env from .env.example

@@ -26,7 +26,7 @@
 | | |
 | --- | --- |
 | **Token verification** | Signature checked against your issuer's JWKS, cached and rotated |
-| **Strict by default** | RS256 only, with issuer, expiry and client ID checks |
+| **Strict by default** | RS256 only, issuer and expiry checked, plus the client ID when you pass `clientId` |
 | **User profile** | `getUserInfo()` for name, email, role and teams |
 | **Webhooks** | `verifyWebhook()` for signed ZenAuth events |
 | **Any framework** | Express, Fastify, Hono, tRPC, Next.js route handlers |
@@ -37,7 +37,7 @@
 npm install @zenauth/node
 ```
 
-Requires Node.js 18 or later.
+Requires Node.js 20.19+ or 22.12+.
 
 ## Quick start
 
@@ -109,9 +109,10 @@ if (!user) {
 | Export | Description |
 | --- | --- |
 | `createZenAuth({ issuer, clientId?, clockToleranceSec? })` | Returns `{ verifyToken, getUserInfo, issuer }`. |
-| `verifyToken(token)` | Resolves to `{ userId, clientId, scopes, expiresAt, claims }`, or throws `ZenAuthTokenError`. |
-| `getUserInfo(accessToken)` | Verifies the token, then returns `{ sub, name?, email?, email_verified? }` (depends on granted scopes). |
+| `verifyToken(token)` | Resolves to `{ userId, clientId, scopes, expiresAt, claims, role?, orgs? }`, or throws `ZenAuthTokenError`. |
+| `getUserInfo(accessToken)` | Verifies the token, then returns `{ sub, name?, email?, email_verified?, role?, orgs? }` (depends on granted scopes). |
 | `getBearerToken(header)` | Pulls the token out of an `Authorization: Bearer ...` header, or `null`. |
+| `verifyWebhook({ payload, signature, secret, toleranceSec? })` | Returns the event `{ id, type, client_id, created_at, data }`, or throws `ZenAuthWebhookError`. |
 | `ZenAuthTokenError` | `error.code` is one of `missing_token`, `invalid_token`, `token_expired`, `wrong_client`, `userinfo_failed`. |
 
 ## Roles, organizations and webhooks
@@ -119,9 +120,12 @@ if (!user) {
 `verifyToken` and `getUserInfo` include `role` and, with the `organizations` scope, `orgs`.
 
 `verifyWebhook({ payload, signature, secret, toleranceSec? })` checks the `ZenAuth-Signature` header and returns
-the event, or throws `ZenAuthWebhookError`. Pass the raw request body, not parsed JSON:
+the event, or throws `ZenAuthWebhookError`. Pass the raw request body, not parsed JSON. In Express, register this
+route **before** `express.json()` and before any sign-in middleware, because ZenAuth sends no access token:
 
 ```ts
+import { verifyWebhook } from "@zenauth/node";
+
 app.post("/webhooks/zenauth", express.raw({ type: "application/json" }), (req, res) => {
   const event = verifyWebhook({
     payload: req.body,
