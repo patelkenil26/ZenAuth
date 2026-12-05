@@ -12,6 +12,7 @@ const METADATA = {
   token_endpoint: `${ISSUER}/o/token`,
   userinfo_endpoint: `${ISSUER}/o/userinfo`,
   revocation_endpoint: `${ISSUER}/o/revoke`,
+  end_session_endpoint: "https://app.zenauth.test/logout",
 };
 const USER = { sub: "user-1", name: "Asha Patel", email: "asha@example.com", email_verified: true };
 
@@ -312,6 +313,26 @@ describe("session", () => {
     assert.equal(h.revoked.length, 1);
     assert.equal(h.revoked[0]!.get("token"), "refresh-1");
     assert.equal(await h.client.getAccessToken(), null);
+  });
+
+  test("sign out can also end the ZenAuth session and come back to the app", async () => {
+    const h = await signedIn();
+    h.navigated.length = 0;
+    await h.client.signOut({ postLogoutRedirectUri: "https://app.test/bye" });
+
+    assert.equal(h.revoked.length, 1);
+    const url = new URL(h.navigated[0]!);
+    assert.equal(url.origin + url.pathname, METADATA.end_session_endpoint);
+    assert.equal(url.searchParams.get("client_id"), CLIENT_ID);
+    assert.equal(url.searchParams.get("post_logout_redirect_uri"), "https://app.test/bye");
+    assert.ok(url.searchParams.get("id_token_hint"));
+  });
+
+  test("a plain sign out never leaves the app", async () => {
+    const h = await signedIn();
+    h.navigated.length = 0;
+    await h.client.signOut();
+    assert.equal(h.navigated.length, 0);
   });
 
   test("notifies subscribers only when the state actually changes", async () => {

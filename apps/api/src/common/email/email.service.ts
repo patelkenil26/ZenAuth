@@ -5,6 +5,7 @@ import {
   dataExportEmail,
   magicLinkEmail,
   developerAppRegisteredEmail,
+  organizationInviteEmail,
   otpEmail,
   passwordChangedEmail,
   resetPasswordEmail,
@@ -62,6 +63,13 @@ export const emailService = {
       fromName: fromOf(brand),
       subject: `Your ${nameOf(brand)} password was changed`,
       html: passwordChangedEmail(brand),
+    }),
+
+  sendOrganizationInviteEmail: (to: string, token: string, invite: { org: string; app: string; role: string }) =>
+    emailProvider.send({
+      to,
+      subject: `You are invited to join ${invite.org.replace(/[\r\n]+/g, " ")}`,
+      html: organizationInviteEmail(frontendUrl("/invite", token), invite),
     }),
 
   sendDeveloperAppRegisteredEmail: (to: string, appName: string, clientId: string) =>

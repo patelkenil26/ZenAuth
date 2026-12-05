@@ -224,3 +224,7 @@ A small label above section titles. In light mode it is a tinted pill with an op
 - **Don't** use hacker-terminal tropes: neon green on black, matrix rain.
 - **Don't** spread the amber gradient beyond the CTA, the active nav indicator, avatars and one key heading word.
 - **Don't** invent customers, logos, stats or compliance badges in the interface (see PRODUCT.md).
+
+## Marketing Premium Layer
+
+Marketing pages (`features/marketing/marketing.css`) are allowed richer treatment than the app, in both themes: a drifting copper-amber aurora and fading grid behind page openers, a gradient headline accent, cursor spotlight on cards, floating product cards and a moving mesh in the closing band. This overrides the One Voice and Theme Personality rules above for marketing only. All of it stops under `prefers-reduced-motion`. The palette is a deeper copper-amber; the values in `app/globals.css` are the source of truth.

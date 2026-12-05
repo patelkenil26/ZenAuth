@@ -8,6 +8,7 @@ import { runSafely } from "../../common/utils/safe-async";
 import { REDIS_KEYS, TTL } from "./auth.constants";
 import { toPublicUser, type PublicUser } from "./auth.mapper";
 import type { UpdateProfileInput } from "./dto/account.dto";
+import { appAccessService } from "../oidc/app-access.service";
 import { oauthAccountRepository } from "./providers/oauth-account.repository";
 import { sessionsService } from "./sessions/sessions.service";
 import { userRepository } from "./user.repository";
@@ -44,6 +45,7 @@ export const accountService = {
     await requireUser(userId);
     await userRepository.update(userId, { deletedAt: new Date() });
     await sessionsService.revokeAll(userId);
+    void runSafely("Account deletion webhooks", appAccessService.announceDeletion(userId));
   },
 
   async updateProfile(userId: string, { name, email }: UpdateProfileInput): Promise<PublicUser> {

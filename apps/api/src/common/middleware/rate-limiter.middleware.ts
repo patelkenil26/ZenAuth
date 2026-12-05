@@ -14,6 +14,7 @@ interface LimiterOptions {
   handler?: Options["handler"];
   /** Bucket key; defaults to the client IP. */
   keyGenerator?: Options["keyGenerator"];
+  skip?: Options["skip"];
 }
 
 /** Factory so every limiter shares the same Redis store + header conventions. */
@@ -25,6 +26,7 @@ const createRateLimiter = ({
   skipSuccessfulRequests = false,
   handler,
   keyGenerator,
+  skip,
 }: LimiterOptions) =>
   rateLimit({
     windowMs,
@@ -40,9 +42,16 @@ const createRateLimiter = ({
     message: { success: false, message, code: "TOO_MANY_REQUESTS" },
     ...(handler && { handler }),
     ...(keyGenerator && { keyGenerator }),
+    ...(skip && { skip }),
   });
 
 const MINUTE = 60 * 1000;
+
+/**
+ * Called by apps' SERVERS, where all of an app's users share one IP address: they get their own limits
+ * below instead of the per-visitor ones.
+ */
+const SERVER_TO_SERVER_PATHS = new Set(["/o/token", "/o/userinfo", "/o/revoke"]);
 
 /** All other APIs: 100 requests / 15 min per IP. */
 export const globalLimiter = createRateLimiter({
@@ -50,6 +59,7 @@ export const globalLimiter = createRateLimiter({
   windowMs: 15 * MINUTE,
   max: 100,
   message: "Too many requests from this IP, please try again after 15 minutes",
+  skip: (req) => SERVER_TO_SERVER_PATHS.has(req.path),
 });
 
 /** Register / refresh / MFA setup: 5 requests / min per IP. */
@@ -88,6 +98,32 @@ export const apiKeyLimiter = createRateLimiter({
   max: 120,
   message: "API rate limit exceeded, please slow down",
   keyGenerator: (req) => req.apiClient?.keyId ?? "unknown",
+});
+
+/** Organization invitations send email to any address: 30 / hour per application. */
+export const inviteLimiter = createRateLimiter({
+  prefix: "rl_invite:",
+  windowMs: 60 * MINUTE,
+  max: 30,
+  message: "Invitation limit reached. Please try again in an hour.",
+  keyGenerator: (req) => req.apiClient?.clientId ?? String(req.params.clientId),
+});
+
+/** Token, userinfo and revocation endpoints: 600 requests / min per IP. */
+export const oidcServerLimiter = createRateLimiter({
+  prefix: "rl_oidc_server:",
+  windowMs: MINUTE,
+  max: 600,
+  message: "Too many requests, please slow down",
+});
+
+/** Wrong codes, secrets or refresh tokens: 20 failures / min per IP. */
+export const tokenFailureLimiter = createRateLimiter({
+  prefix: "rl_token_fail:",
+  windowMs: MINUTE,
+  max: 20,
+  skipSuccessfulRequests: true,
+  message: "Too many failed token requests, please try again after 1 minute",
 });
 
 const OAUTH_LIMIT_MESSAGE = "Too many authentication attempts, please try again after 1 minute";

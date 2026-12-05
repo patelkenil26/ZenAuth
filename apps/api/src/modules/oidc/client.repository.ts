@@ -48,6 +48,9 @@ export const clientRepository = {
         logoUrl: clientsTable.logoUrl,
         brandColor: clientsTable.brandColor,
         emailFromName: clientsTable.emailFromName,
+        roles: clientsTable.roles,
+        defaultRole: clientsTable.defaultRole,
+        postLogoutRedirectUris: clientsTable.postLogoutRedirectUris,
         createdAt: clientsTable.createdAt,
       })
       .from(clientsTable)
@@ -76,6 +79,15 @@ export const clientRepository = {
       .onConflictDoUpdate({ target: [consentsTable.userId, consentsTable.clientId], set: { scopes } });
   },
 
+  async findConsent(userId: string, clientId: string) {
+    const [row] = await db
+      .select()
+      .from(consentsTable)
+      .where(and(eq(consentsTable.userId, userId), eq(consentsTable.clientId, clientId)))
+      .limit(1);
+    return row;
+  },
+
   /** Has this user signed up to / signed in to this app before? */
   async hasConsent(userId: string, clientId: string): Promise<boolean> {
     const [row] = await db
@@ -98,6 +110,8 @@ export const clientRepository = {
         email: usersTable.email,
         isVerified: usersTable.isVerified,
         scopes: consentsTable.scopes,
+        role: consentsTable.role,
+        blockedAt: consentsTable.blockedAt,
         grantedAt: consentsTable.createdAt,
       })
       .from(consentsTable)
@@ -124,6 +138,8 @@ export const clientRepository = {
         email: usersTable.email,
         isVerified: usersTable.isVerified,
         scopes: consentsTable.scopes,
+        role: consentsTable.role,
+        blockedAt: consentsTable.blockedAt,
         grantedAt: consentsTable.createdAt,
       })
       .from(consentsTable)

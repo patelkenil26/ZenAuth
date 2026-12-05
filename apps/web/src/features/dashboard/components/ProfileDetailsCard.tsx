@@ -39,10 +39,13 @@ export function ProfileDetailsCard({ user }: { user: UserProfile }) {
           <p className="mt-1 break-all text-sm text-muted-foreground">{user.email}</p>
 
           <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-            <div>
-              <dt className="text-xs text-muted-foreground">Account type</dt>
-              <dd className="mt-0.5 font-medium capitalize text-text-soft">{user.role}</dd>
-            </div>
+            {/* Only staff roles are worth showing; every other account is just an account */}
+            {(user.role === "admin" || user.role === "support") && (
+              <div>
+                <dt className="text-xs text-muted-foreground">Staff role</dt>
+                <dd className="mt-0.5 font-medium capitalize text-text-soft">{user.role}</dd>
+              </div>
+            )}
             <div>
               <dt className="text-xs text-muted-foreground">Member since</dt>
               <dd className="mt-0.5 font-medium text-text-soft">{memberSince}</dd>

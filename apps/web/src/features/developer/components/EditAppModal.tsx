@@ -14,7 +14,7 @@ export function EditAppModal({ app, onClose, onUpdate }: EditAppModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-background/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="edit-title">
-      <form onSubmit={onSubmit} noValidate className="ca-raised w-full max-w-lg rounded-2xl p-6 ca-fade-up">
+      <form onSubmit={onSubmit} noValidate className="ca-raised custom-scrollbar max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 ca-fade-up">
         <div className="flex items-start justify-between">
           <div>
             <p className="ca-mono text-[0.68rem] uppercase text-primary" style={{ letterSpacing: ".16em" }}>Edit OAuth client</p>
@@ -66,10 +66,10 @@ export function EditAppModal({ app, onClose, onUpdate }: EditAppModalProps) {
 
           <div className="space-y-4 pt-5 border-t border-border/50">
             <div>
-              <label className="text-[0.8rem] font-medium text-text-soft block">Email branding</label>
+              <label className="text-[0.8rem] font-medium text-text-soft block">Branding</label>
               <p className="mt-1 text-[0.75rem] text-muted-foreground">
-                Emails sent from your own forms (verify email, reset password, sign-in codes, new-device alerts) go out
-                under your app&apos;s name, never ZenAuth&apos;s. Needs the Application URL above.
+                The logo and colour appear on your app&apos;s sign-in, consent and logout screens. With an Application
+                URL set, emails sent from your own forms also go out under your app&apos;s name.
               </p>
             </div>
             <div className="space-y-1.5">

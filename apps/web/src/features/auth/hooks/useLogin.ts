@@ -6,6 +6,7 @@ import { LoginFormData, loginSchema } from "../schemas/auth.schema";
 import { useState, useId, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { safeNext } from "@/shared/lib/safeNext";
 import { useOAuthLogin } from "@/shared/hooks/useOAuthLogin";
 import { startAuthentication } from '@simplewebauthn/browser';
 
@@ -55,7 +56,7 @@ export function useLogin() {
         setLastMethod("password");
       }
       toast.success("Welcome back!", { description: "You have successfully signed in." });
-      window.location.href = "/dashboard";
+      window.location.href = safeNext();
     },
     onError: (error: any) => {
       toast.error(error.message || "Failed to sign in. Please check your credentials.");
@@ -80,7 +81,7 @@ export function useLogin() {
         localStorage.setItem("user", JSON.stringify(verifyRes.data.user));
         setLastMethod("passkey");
         toast.success("Welcome back!", { description: "You have successfully signed in with your passkey." });
-        window.location.href = "/dashboard";
+        window.location.href = safeNext();
       }
     } catch (error: any) {
       console.error(error);
@@ -105,7 +106,7 @@ export function useLogin() {
         localStorage.setItem("user", JSON.stringify(user));
       }
       toast.success("Welcome back!", { description: "You have successfully signed in." });
-      window.location.href = "/dashboard";
+      window.location.href = safeNext();
     },
     onError: (error: any) => {
       toast.error(error.message || "Invalid authenticator code.");

@@ -25,11 +25,23 @@ export interface LoginContext {
   };
 }
 
+/** A team the user belongs to in your app. Needs the `organizations` scope. */
+export interface ZenAuthOrganization {
+  id: string;
+  slug: string;
+  name: string;
+  role: "owner" | "admin" | "member";
+}
+
 export interface ZenAuthUser {
   sub: string;
   name?: string;
   email?: string;
   email_verified?: boolean;
+  /** The user's role in your app (defined in the developer console). */
+  role?: string;
+  /** Present when the `organizations` scope was granted. */
+  orgs?: ZenAuthOrganization[];
   /** Only after a sign-in that requested the `login_context` scope (browser-only mode). */
   login_context?: LoginContext;
 }
@@ -86,6 +98,13 @@ export interface PasswordCredentials {
   password: string;
 }
 
+export interface SignOutOptions {
+  /** Also end the user's session at ZenAuth, not just in this app. */
+  endSession?: boolean;
+  /** Where ZenAuth sends the browser afterwards. Implies `endSession`. */
+  postLogoutRedirectUri?: string;
+}
+
 export interface EmbeddedSignInOptions {
   /** Path on your site to return to afterwards (browser-only mode). */
   returnTo?: string;
@@ -134,6 +153,7 @@ interface Metadata {
   token_endpoint: string;
   userinfo_endpoint: string;
   revocation_endpoint?: string;
+  end_session_endpoint?: string;
 }
 
 interface StoredTokens {
@@ -638,28 +658,47 @@ export class ZenAuthClient {
       ...(typeof body.name === "string" && { name: body.name }),
       ...(typeof body.email === "string" && { email: body.email }),
       ...(typeof body.email_verified === "boolean" && { email_verified: body.email_verified }),
+      ...(typeof body.role === "string" && { role: body.role }),
+      ...(Array.isArray(body.orgs) && { orgs: body.orgs as ZenAuthOrganization[] }),
     };
   }
 
   // ── Sign out ──────────────────────────────────────────────
-  /** Ends the local session and revokes the refresh token at ZenAuth (best effort). */
-  async signOut(): Promise<void> {
+  /**
+   * Ends the local session and revokes the refresh token at ZenAuth (best effort).
+   *
+   * Pass `endSession` (or `postLogoutRedirectUri`) to also sign out of ZenAuth itself: the browser goes
+   * to ZenAuth's logout page and comes back to `postLogoutRedirectUri`, which must be listed under the
+   * app's "Logout redirect URIs".
+   */
+  async signOut(options: SignOutOptions = {}): Promise<void> {
     const tokens = this.readTokens();
     this.clearSession();
     this.setState({ status: "unauthenticated", user: null, error: null });
 
-    if (!tokens?.refreshToken) return;
+    const endSession = options.endSession ?? Boolean(options.postLogoutRedirectUri);
+    if (!tokens?.refreshToken && !endSession) return;
+
+    let metadata: Metadata;
     try {
-      const metadata = await this.getMetadata();
-      if (!metadata.revocation_endpoint) return;
-      await this.fetchFn(metadata.revocation_endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ token: tokens.refreshToken, client_id: this.config.clientId }),
-      });
+      metadata = await this.getMetadata();
+      if (tokens?.refreshToken && metadata.revocation_endpoint) {
+        await this.fetchFn(metadata.revocation_endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ token: tokens.refreshToken, client_id: this.config.clientId }),
+        });
+      }
     } catch {
-      // Already signed out locally; the refresh token also expires on its own
+      return; // Already signed out locally; the refresh token also expires on its own
     }
+
+    if (!endSession || !metadata.end_session_endpoint) return;
+    const url = new URL(metadata.end_session_endpoint);
+    url.searchParams.set("client_id", this.config.clientId);
+    if (tokens?.idToken) url.searchParams.set("id_token_hint", tokens.idToken);
+    if (options.postLogoutRedirectUri) url.searchParams.set("post_logout_redirect_uri", options.postLogoutRedirectUri);
+    this.navigate(url.toString());
   }
 
   // ── Discovery ─────────────────────────────────────────────

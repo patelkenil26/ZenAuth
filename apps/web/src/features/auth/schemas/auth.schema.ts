@@ -14,7 +14,6 @@ export const registerSchema = z.object({
   name: z.string().min(2, "Enter your full name."),
   email: emailValidation,
   password: passwordValidation,
-  role: z.enum(["customer", "seller"]),
   captchaToken: z.string().min(1, "Please complete the anti-bot verification"),
 });
 

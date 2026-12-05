@@ -31,6 +31,12 @@ export const clientsTable = pgTable(
     logoUrl: varchar("logo_url", { length: 500 }),
     brandColor: varchar("brand_color", { length: 7 }), // #RRGGBB
     emailFromName: varchar("email_from_name", { length: 80 }),
+    /** Role names this app defines, e.g. ["admin", "member"]. Sent as the `role` claim. */
+    roles: jsonb("roles").$type<string[]>().notNull().default([]),
+    /** Role of users who were not given one explicitly. */
+    defaultRole: varchar("default_role", { length: 40 }),
+    /** Where /logout may send a user back to (exact match). */
+    postLogoutRedirectUris: jsonb("post_logout_redirect_uris").$type<string[]>().notNull().default([]),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [index("clients_developer_id_idx").on(t.developerId)],
@@ -46,6 +52,10 @@ export const consentsTable = pgTable(
       .references(() => usersTable.id, { onDelete: "cascade" }),
     clientId: varchar("client_id", { length: 255 }).notNull(),
     scopes: varchar("scopes", { length: 255 }).notNull(),
+    /** This user's role inside this app. */
+    role: varchar("role", { length: 40 }),
+    /** Set by the app's developer: the user can no longer sign in to this app. */
+    blockedAt: timestamp("blocked_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [unique("consents_user_client_unique").on(t.userId, t.clientId)],

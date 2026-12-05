@@ -27,6 +27,9 @@ export function useDeveloperApps() {
         logoUrl: c.logoUrl || undefined,
         brandColor: c.brandColor || undefined,
         emailFromName: c.emailFromName || undefined,
+        roles: c.roles || [],
+        defaultRole: c.defaultRole || undefined,
+        postLogoutRedirectUris: c.postLogoutRedirectUris || [],
         createdAt: c.createdAt || new Date().toISOString()
       }));
     },

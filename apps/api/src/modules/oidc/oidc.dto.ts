@@ -117,6 +117,15 @@ export type TokenInput = z.infer<typeof tokenDto>;
 export const revokeDto = z.object({ token: z.string().min(1).max(255) });
 export type RevokeInput = z.infer<typeof revokeDto>;
 
+// ── Logout (OpenID RP-Initiated Logout) ─────────────────────
+export const logoutDto = z.object({
+  client_id: z.string().min(1).max(255).optional(),
+  id_token_hint: z.string().min(1).max(8192).optional(),
+  post_logout_redirect_uri: z.string().min(1).max(255).optional(),
+  state: z.string().max(2048).optional(),
+});
+export type LogoutInput = z.infer<typeof logoutDto>;
+
 // ── Developer portal (client registration) ─────────────────
 const allowedIdpsField = z.array(z.string().min(1).max(50)).max(10);
 
@@ -132,6 +141,16 @@ const emailFromNameField = z
   .min(2)
   .max(80)
   .regex(/^[^<>"\r\n,;:@]+$/, "Sender name cannot contain < > \" , ; : @ or line breaks");
+
+const roleNameField = z
+  .string()
+  .trim()
+  .regex(/^[a-z][a-z0-9_:-]{0,39}$/, "Role names use lowercase letters, digits, _ - : and start with a letter");
+const rolesField = z
+  .array(roleNameField)
+  .max(20)
+  .transform((roles) => [...new Set(roles)]);
+const postLogoutField = z.array(redirectUriField).max(10);
 
 export const registerClientDto = z.object({
   displayName: z.string().trim().min(3).max(255),
@@ -153,6 +172,9 @@ export const updateClientDto = z
     logoUrl: logoUrlField.optional(),
     brandColor: brandColorField.optional(),
     emailFromName: emailFromNameField.optional(),
+    roles: rolesField.optional(),
+    defaultRole: roleNameField.nullable().optional(),
+    postLogoutRedirectUris: postLogoutField.optional(),
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     message: "Please provide at least one field to update",

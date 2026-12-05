@@ -14,9 +14,9 @@ export function useRegister() {
   const passId = useId();
   const { openGooglePopup, openGithubPopup } = useOAuthLogin();
 
-  const { register, handleSubmit, watch, control, setValue, formState: { errors } } = useForm<RegisterFormData>({
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "", role: "customer", captchaToken: "" },
+    defaultValues: { name: "", email: "", password: "", captchaToken: "" },
   });
 
   const currentPassword = watch("password");
@@ -40,7 +40,7 @@ export function useRegister() {
   return {
     showPassword, setShowPassword,
     nameId, emailId, passId,
-    register, control, setValue, errors, currentPassword,
+    register, setValue, errors, currentPassword,
     isLoading: mutation.isPending,
     onSubmit,
     onGoogleLogin: openGooglePopup,

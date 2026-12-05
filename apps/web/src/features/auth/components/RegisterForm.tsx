@@ -1,9 +1,8 @@
 "use client";
 
 import React from "react";
-import { Controller } from "react-hook-form";
 import Link from "next/link";
-import { Loader2, Eye, EyeOff, ShoppingBag, Store, Check } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 import { PasswordRules } from "@/shared/components/PasswordRules";
 import { Captcha } from "@/shared/components/ui/Captcha";
 import { AuthDivider, SocialButtons } from "./SocialButtons";
@@ -14,17 +13,12 @@ export function RegisterForm() {
   const {
     showPassword, setShowPassword,
     nameId, emailId, passId,
-    register, control, setValue, errors, currentPassword,
+    register, setValue, errors, currentPassword,
     isLoading,
     onSubmit,
     onGoogleLogin,
     onGithubLogin
   } = useRegister();
-
-  const roles = [
-    { id: "customer" as const, label: "Customer", desc: "Shop and sign in to apps", icon: ShoppingBag },
-    { id: "seller" as const, label: "Seller", desc: "Sell and manage a store", icon: Store },
-  ];
 
   return (
     <div>
@@ -114,40 +108,6 @@ export function RegisterForm() {
             <PasswordRules value={currentPassword} />
           ) : null}
         </div>
-
-        {/* Role / Account Type Selection */}
-        <fieldset className="space-y-1.5">
-          <legend className="mb-1.5 text-[0.8rem] font-medium text-text-soft">I am a</legend>
-          <Controller
-            control={control}
-            name="role"
-            render={({ field }) => (
-              <div role="radiogroup" className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-secondary/40 p-1">
-                {roles.map(({ id, label, desc, icon: Icon }) => {
-                  const active = field.value === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      title={desc}
-                      onClick={() => field.onChange(id)}
-                      className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
-                        active
-                          ? "bg-background text-foreground shadow-sm ring-1 ring-primary/40"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className={`h-4 w-4 ${active ? "text-primary" : ""}`} />
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          />
-        </fieldset>
 
         {/* Captcha */}
         <Captcha 

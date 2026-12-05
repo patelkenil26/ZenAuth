@@ -17,6 +17,9 @@ import authRoutes from "./modules/auth/auth.routes";
 import oidcRoutes from "./modules/oidc/oidc.routes";
 import { embeddedPreflight } from "./modules/oidc/embedded-cors.middleware";
 import apiKeyRoutes from "./modules/api-keys/api-keys.routes";
+import webhookRoutes from "./modules/webhooks/webhook.routes";
+import appUsersRoutes from "./modules/app-users/app-users.routes";
+import organizationRoutes from "./modules/organizations/organization.routes";
 
 export const app = express();
 
@@ -89,6 +92,9 @@ app.use("/docs", apiReference({ url: "/openapi.json" }));
 app.use("/api/auth", authRoutes);
 app.use("/", oidcRoutes);
 app.use("/", apiKeyRoutes);
+app.use("/", webhookRoutes);
+app.use("/", appUsersRoutes);
+app.use("/", organizationRoutes);
 
 // ── tRPC / OpenAPI ──────────────────────────────────────────
 app.use("/api", createOpenApiExpressMiddleware({ router: serverRouter, createContext }));

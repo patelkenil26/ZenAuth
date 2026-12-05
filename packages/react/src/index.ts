@@ -11,4 +11,4 @@ export type { SignUpFormProps } from "./react/sign-up-form";
 
 // Framework-agnostic core, for non-React code or custom UI
 export { ZenAuthClient, ZenAuthError, createMemoryStorage } from "./core/client";
-export type { LoginContext, AuthContext, EmbeddedSignInOptions, PasswordCredentials, SignInResult, AuthState, AuthStatus, ZenAuthConfig, ZenAuthUser, InitResult, StorageLike } from "./core/client";
+export type { SignOutOptions, ZenAuthOrganization, LoginContext, AuthContext, EmbeddedSignInOptions, PasswordCredentials, SignInResult, AuthState, AuthStatus, ZenAuthConfig, ZenAuthUser, InitResult, StorageLike } from "./core/client";

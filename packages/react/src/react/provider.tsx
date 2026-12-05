@@ -9,6 +9,7 @@ import {
   type SignInResult,
   type AuthContext,
 } from "../core/client";
+import type { SignOutOptions } from "../core/client";
 
 export interface ZenAuthContextValue extends AuthState {
   isLoading: boolean;
@@ -37,7 +38,7 @@ export interface ZenAuthContextValue extends AuthState {
   signUp: (input: { name: string; email: string; password: string; captchaToken?: string }) => Promise<string>;
   /** Social sign-in, e.g. "google". Leaves the page and comes back signed in. */
   signInWithProvider: (provider: string, options?: EmbeddedSignInOptions) => Promise<void>;
-  signOut: () => Promise<void>;
+  signOut: (options?: SignOutOptions) => Promise<void>;
   /** A fresh access token for calling your own backend, or `null` when signed out. */
   getAccessToken: () => Promise<string | null>;
 }
@@ -89,7 +90,7 @@ export function ZenAuthProvider({ children, clientId, redirectUri, issuer, scope
       resetPassword: (input) => client.resetPassword(input),
       verifyEmail: (token) => client.verifyEmail(token),
       signInWithProvider: (provider, options) => client.signInWithProvider(provider, options),
-      signOut: () => client.signOut(),
+      signOut: (options) => client.signOut(options),
       getAccessToken: () => client.getAccessToken(),
     }),
     [client, state],

@@ -7,8 +7,6 @@ export const registerDto = z.object({
   username: usernameField.optional(),
   phone: phoneField.optional(),
   password: passwordField,
-  // Self-service roles only. Elevated roles are assigned by admins.
-  role: z.enum(["customer", "seller"]).default("customer"),
 });
 
 export type RegisterInput = z.infer<typeof registerDto>;

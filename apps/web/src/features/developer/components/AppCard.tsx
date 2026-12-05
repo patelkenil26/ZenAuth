@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { Blocks, Trash2, Check, Clipboard, ExternalLink } from "lucide-react";
 import { useCopy } from "@/shared/hooks/useCopy";
 import type { OAuthApp } from "../types";
@@ -35,6 +36,9 @@ export function AppCard({ app, onEdit, onDelete }: AppCardProps) {
           </div>
         </div>
         <div className="flex flex-row gap-2 self-start">
+          <Link href={`/developer/${app.clientId}`} className="ca-btn ca-btn-primary text-sm px-3 py-1.5 h-auto">
+            Manage
+          </Link>
           <button 
             className="ca-btn border border-primary/50 text-primary hover:bg-primary/10 hover:border-primary text-sm px-3 py-1.5 h-auto transition-colors" 
             onClick={() => onEdit(app)}

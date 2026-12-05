@@ -4,6 +4,13 @@ import { ApiResponse } from "../../common/utils/api-response";
 import { getPublicJwk } from "../../common/utils/jwks";
 import type { BodyRequest } from "../../common/utils/request";
 import { userRepository } from "../auth/user.repository";
+import { ApiError } from "../../common/errors/api-error";
+import { REFRESH_COOKIE_NAME } from "../auth/auth.constants";
+import { clearRefreshTokenCookie } from "../auth/auth.cookies";
+import { appAccessService, BLOCKED_MESSAGE } from "./app-access.service";
+import { scopedProfile } from "./app-claims";
+import { clientRepository } from "./client.repository";
+import { logoutService } from "./logout.service";
 import { clientService } from "./client.service";
 import type {
   AuthorizeMfaInput,
@@ -14,6 +21,7 @@ import type {
   EmbeddedRegisterInput,
   EmbeddedResetPasswordInput,
   EmbeddedVerifyEmailInput,
+  LogoutInput,
   RevokeInput,
   TokenInput,
 } from "./oidc.dto";
@@ -32,13 +40,14 @@ export const getOpenIdConfiguration = (_req: Request, res: Response) => {
     token_endpoint: `${issuer}/o/token`,
     userinfo_endpoint: `${issuer}/o/userinfo`,
     revocation_endpoint: `${issuer}/o/revoke`,
+    end_session_endpoint: `${config.app.frontendUrl}/logout`,
     jwks_uri: `${issuer}/.well-known/jwks.json`,
     response_types_supported: ["code"],
     grant_types_supported: ["authorization_code", "refresh_token"],
     subject_types_supported: ["public"],
     id_token_signing_alg_values_supported: ["RS256"],
     scopes_supported: SUPPORTED_SCOPES,
-    claims_supported: ["sub", "name", "email", "email_verified", "login_context"],
+    claims_supported: ["sub", "name", "email", "email_verified", "role", "orgs", "login_context"],
     code_challenge_methods_supported: ["S256"],
     token_endpoint_auth_methods_supported: ["client_secret_post", "none"],
   });
@@ -58,6 +67,7 @@ export const authorize = async (req: Request, res: Response) => {
     clientName: client.displayName,
     requestedScope: normalizeScope(query.scope),
     allowedIdps: client.allowedIdps,
+    branding: { logoUrl: client.logoUrl, color: client.brandColor },
     authContext: {
       client_id: query.client_id,
       redirect_uri: query.redirect_uri,
@@ -135,12 +145,28 @@ export const userInfo = async (req: Request, res: Response) => {
   const user = await userRepository.findById(sub);
   if (!user || user.deletedAt) throw oauthError(401, "invalid_token", "User no longer exists");
 
-  const scopes = scope.split(" ");
-  res.status(200).json({
-    sub: user.id,
-    ...(scopes.includes("profile") && { name: user.name }),
-    ...(scopes.includes("email") && { email: user.email, email_verified: user.isVerified }),
+  const client = await clientRepository.findByClientId(req.oidcUser!.client_id);
+  if (!client) throw oauthError(401, "invalid_token", "Unknown client");
+  // Rejects blocked users even while their access token is still valid
+  const claims = await appAccessService.claimsFor(user.id, client, scope).catch((err) => {
+    if (err instanceof ApiError) throw oauthError(401, "invalid_token", BLOCKED_MESSAGE);
+    throw err;
   });
+
+  res.status(200).json({ ...scopedProfile(user, scope), ...claims });
+};
+
+/** GET /o/logout/context: validates a logout request for the hosted /logout page. */
+export const logoutContext = async (req: Request, res: Response) => {
+  const data = await logoutService.context(req.query as LogoutInput, req.cookies?.[REFRESH_COOKIE_NAME]);
+  ApiResponse.ok(res, "Logout request is valid", data);
+};
+
+/** POST /o/logout: ends the ZenAuth session of this browser. */
+export const logout = async (req: BodyRequest<LogoutInput>, res: Response) => {
+  const data = await logoutService.logout(req.body, req.cookies?.[REFRESH_COOKIE_NAME]);
+  clearRefreshTokenCookie(res);
+  ApiResponse.ok(res, "Signed out", data);
 };
 
 /** POST /o/revoke (RFC 7009) */

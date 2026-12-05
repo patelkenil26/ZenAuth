@@ -3,6 +3,8 @@ import { ApiError } from "../../common/errors/api-error";
 import { hashToken } from "../../common/utils/crypto";
 import { days } from "../../common/utils/duration";
 import { runSafely } from "../../common/utils/safe-async";
+import type { SelectClient } from "@repo/database/schema";
+import { effectiveRole, scopedProfile } from "../oidc/app-claims";
 import { clientRepository } from "../oidc/client.repository";
 import { apiKeyRepository } from "./api-key.repository";
 import type { CreateApiKeyInput, ListUsersQuery } from "./api-key.dto";
@@ -21,23 +23,24 @@ const statusOf = (key: { revokedAt: Date | null; expiresAt: Date | null }): KeyS
   return "active";
 };
 
-/** Fields a user's consent allows the application to read (same rules as /o/userinfo). */
-const toClaims = (row: {
-  id: string;
-  name: string;
-  email: string;
-  isVerified: boolean;
-  scopes: string;
-  grantedAt: Date;
-}) => {
-  const scopes = row.scopes.split(" ");
+type ConsentedUser = NonNullable<Awaited<ReturnType<typeof clientRepository.findConsentedUser>>>;
+
+/** What the application may read about a user (same rules as /o/userinfo), plus their standing in the app. */
+const toClaims = (client: SelectClient, row: ConsentedUser) => {
+  const role = effectiveRole(client, row.role);
   return {
-    sub: row.id,
-    ...(scopes.includes("profile") && { name: row.name }),
-    ...(scopes.includes("email") && { email: row.email, email_verified: row.isVerified }),
+    ...scopedProfile(row, row.scopes),
+    ...(role && { role }),
+    blocked: Boolean(row.blockedAt),
     scope: row.scopes,
     granted_at: row.grantedAt,
   };
+};
+
+const requireClient = async (clientId: string) => {
+  const client = await clientRepository.findByClientId(clientId);
+  if (!client) throw ApiError.notFound("Application not found");
+  return client;
 };
 
 export const apiKeyService = {
@@ -93,13 +96,14 @@ export const apiKeyService = {
   // ── Server API ────────────────────────────────────────────
   async listUsers(clientId: string, { limit, offset }: ListUsersQuery) {
     const { rows, total } = await clientRepository.listConsentedUsers(clientId, limit, offset);
-    return { users: rows.map(toClaims), total, limit, offset };
+    const client = await requireClient(clientId);
+    return { users: rows.map((row) => toClaims(client, row)), total, limit, offset };
   },
 
   async getUser(clientId: string, userId: string) {
     const row = await clientRepository.findConsentedUser(clientId, userId);
     // Same answer whether the user does not exist or never granted access to this app
     if (!row) throw ApiError.notFound("User not found");
-    return toClaims(row);
+    return toClaims(await requireClient(clientId), row);
   },
 };

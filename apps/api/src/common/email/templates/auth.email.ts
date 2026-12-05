@@ -91,6 +91,21 @@ export const passwordChangedEmail = (brand: EmailBrand = zenAuthBrand()) =>
     brand,
   );
 
+export const organizationInviteEmail = (url: string, invite: { org: string; app: string; role: string }) =>
+  baseTemplate(
+    "You are invited",
+    [
+      heading(`Join ${escapeHtml(invite.org)}`),
+      paragraph(
+        `You have been invited to ${strong(escapeHtml(invite.org))} on ${strong(escapeHtml(invite.app))} as ${escapeHtml(invite.role)}. This link expires in ${strong("7 days")}.`,
+      ),
+      ctaButton(url, "Accept invitation"),
+      fallbackLink(url),
+      smallPrint("If you were not expecting this, you can ignore this email."),
+    ].join(""),
+    "An invitation to join a team.",
+  );
+
 export const developerAppRegisteredEmail = (appName: string, clientId: string) =>
   baseTemplate(
     "Your app is registered",

@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, Fingerprint, KeyRound, Mail, Plus, Share2, Smartphone } from "lucide-react";
+import { ArrowRight, Fingerprint, KeyRound, Mail, Share2, Smartphone } from "lucide-react";
 import { constructMetadata } from "@/config/site";
 import { faqs, securityPillars } from "@/features/marketing/content";
-import { CtaBanner, IconCard, Section, Split } from "@/features/marketing/components/blocks";
+import { Backdrop, CtaBanner, IconCard, Section, Split } from "@/features/marketing/components/blocks";
 import { ConsentVisual, ConsoleVisual, SignInVisual } from "@/features/marketing/components/visuals";
+import { Faq } from "@/features/marketing/components/Faq";
 import { CodeTabs } from "@/features/marketing/components/CodeTabs";
 import { SelfHostTerminal } from "@/features/marketing/components/SelfHostTerminal";
 import { HeroDemo } from "@/features/marketing/stageshow/HeroDemo";
@@ -21,6 +22,8 @@ const methods = [
   { icon: Smartphone, label: "Authenticator MFA" },
 ];
 
+const standards = ["OpenID Connect", "OAuth 2.0", "PKCE", "WebAuthn", "TOTP", "RS256", "JWKS"];
+
 const steps = [
   { title: "Create an app", text: "Register it in the developer console and add your callback URLs.", hint: "Developer console" },
   { title: "Connect with OIDC", text: "Point any OIDC library at the discovery URL with your client ID.", hint: "/.well-known/openid-configuration" },
@@ -30,9 +33,13 @@ const steps = [
 export default function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden">
+      <section className="mk-hero">
+        <Backdrop />
         <div className="mk-wrap pb-12 pt-14 text-center sm:pt-20">
           <div className="ca-stagger">
+            <Link href="/changelog" className="mk-pill">
+              <b>New</b> Magic links and API keys <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            </Link>
             <h1 className="mk-h1 mx-auto max-w-4xl text-foreground">
               Sign-in that feels <span className="ca-text-brand">calm</span>, and runs on your own server.
             </h1>
@@ -46,7 +53,11 @@ export default function HomePage() {
               <Link href="/docs" className="ca-btn ca-btn-ghost ca-btn-lg">Read the docs</Link>
             </div>
           </div>
-          <HeroDemo />
+          <div className="mk-demo">
+            <div>
+              <HeroDemo />
+            </div>
+          </div>
           <ul className="mt-10 flex flex-wrap justify-center gap-2" aria-label="Supported sign-in methods">
             {methods.map(({ icon: Icon, label }) => (
               <li key={label} className="mk-chip">
@@ -57,6 +68,20 @@ export default function HomePage() {
           </ul>
         </div>
       </section>
+
+      <div className="mk-wrap pb-14">
+        <div className="mk-marquee" aria-label="Standards ZenAuth uses">
+          <div>
+            {[false, true].map((copy) => (
+              <ul key={String(copy)} aria-hidden={copy || undefined}>
+                {standards.map((s) => (
+                  <li key={s}>{s}</li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      </div>
 
       <Section band>
         <Split
@@ -140,17 +165,7 @@ export default function HomePage() {
       <Section>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
           <h2 className="mk-h2 text-foreground">Frequently asked questions</h2>
-          <div className="space-y-3">
-            {faqs.map((f) => (
-              <details key={f.q} className="ca-faq mk-card px-5 py-4">
-                <summary className="flex cursor-pointer items-center justify-between gap-4 font-medium text-foreground transition-colors hover:text-primary">
-                  {f.q}
-                  <Plus className="ca-faq-icon h-5 w-5 shrink-0 text-primary transition-transform duration-300" />
-                </summary>
-                <p className="ca-faq-body mt-3 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-              </details>
-            ))}
-          </div>
+          <Faq items={faqs} />
         </div>
       </Section>
 

@@ -67,7 +67,7 @@ export function DashboardLayoutClient({ children }: { children: React.ReactNode 
   }, [open]);
 
   const displayName: string = user?.name || "Your account";
-  const pageTitle = PAGE_TITLES[pathname] ?? "Account";
+  const pageTitle = PAGE_TITLES[pathname] ?? (pathname.startsWith("/developer/") ? "Application" : "Account");
 
   const sidebar = (
     <div className="flex h-full flex-col">

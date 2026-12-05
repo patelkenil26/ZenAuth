@@ -5,7 +5,7 @@ import { useCopy } from "@/shared/hooks/useCopy";
 interface SecretModalProps {
   secret: { name: string; value: string };
   /** What is being shown, used in the copy. Defaults to a client secret. */
-  kind?: "client secret" | "API key";
+  kind?: "client secret" | "API key" | "signing secret";
   onClose: () => void;
 }
 
@@ -27,7 +27,7 @@ export function SecretModal({ secret, kind = "client secret", onClose }: SecretM
         
         <div className="mt-5 flex items-center gap-2 rounded-md border border-primary/35 bg-background/60 p-3">
           <code className="ca-mono min-w-0 flex-1 break-all text-sm text-foreground">{secret.value}</code>
-          <button aria-label={`Copy ${kind}`} className="shrink-0 p-1.5 text-muted-foreground hover:text-foreground transition-colors" onClick={() => copy(secret.value, kind === "API key" ? "API key" : "Client secret")}>
+          <button aria-label={`Copy ${kind}`} className="shrink-0 p-1.5 text-muted-foreground hover:text-foreground transition-colors" onClick={() => copy(secret.value, kind.replace(/^\w/, (c) => c.toUpperCase()))}>
             {copied === secret.value ? (
               <Check className="h-5 w-5 text-good" />
             ) : (

@@ -39,8 +39,8 @@ export function MarketingNavbar() {
                 key={l.href}
                 href={l.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-foreground ${
-                  active ? "bg-accent text-foreground" : "text-muted-foreground"
+                className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
+                  active ? "text-primary" : "text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {l.label}
@@ -80,8 +80,9 @@ export function MarketingNavbar() {
                   key={l.href}
                   href={l.href}
                   onClick={() => setOpen(false)}
+                  aria-current={pathname === l.href ? "page" : undefined}
                   style={{ transitionDelay: open ? `${i * 40}ms` : "0ms" }}
-                  className={`rounded-lg px-2 py-3 text-base font-medium text-foreground transition-all duration-300 hover:bg-accent ${
+                  className={`rounded-lg px-2 py-3 text-base font-medium transition-all duration-300 ${pathname === l.href ? "text-primary" : "text-foreground"} ${
                     open ? "translate-y-0 opacity-100" : "-translate-y-2 opacity-0"
                   }`}
                 >

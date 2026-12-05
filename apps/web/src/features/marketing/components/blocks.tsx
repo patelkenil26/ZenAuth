@@ -4,9 +4,18 @@ import { ArrowRight, Check, type LucideIcon } from "lucide-react";
 import { Reveal } from "./Reveal";
 
 /** Page opener. With an `aside` visual it splits in two; without one it centres. */
+export function Backdrop() {
+  return (
+    <div className="mk-backdrop" aria-hidden>
+      <i /><i /><i />
+    </div>
+  );
+}
+
 export function PageHero({ title, subtitle, children, aside }: { title: ReactNode; subtitle: string; children?: ReactNode; aside?: ReactNode }) {
   return (
-    <section className="relative overflow-hidden">
+    <section className="mk-hero">
+      <Backdrop />
       <div className={`mk-wrap pb-12 pt-14 sm:pt-20 ${aside ? "grid grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_1fr]" : "text-center"}`}>
         <div className="ca-stagger min-w-0">
           <h1 className={`mk-h1 text-foreground ${aside ? "" : "mx-auto max-w-3xl"}`}>{title}</h1>

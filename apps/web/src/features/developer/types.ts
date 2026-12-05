@@ -9,6 +9,10 @@ export type OAuthApp = {
   logoUrl?: string;
   brandColor?: string;
   emailFromName?: string;
+  /** Role names the app defines, sent as the `role` claim. */
+  roles: string[];
+  defaultRole?: string;
+  postLogoutRedirectUris: string[];
   createdAt: string;
 };
 

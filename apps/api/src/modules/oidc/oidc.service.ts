@@ -9,6 +9,8 @@ import {
   generateOidcAccessToken,
   generateOidcIdToken,
 } from "../../common/utils/jwt";
+import { webhookService } from "../webhooks/webhook.service";
+import { appAccessService } from "./app-access.service";
 import { authService } from "../auth/auth.service";
 import { userRepository } from "../auth/user.repository";
 import { clientRepository } from "./client.repository";
@@ -33,7 +35,7 @@ import { oauthError } from "./oidc.errors";
  * `login_context` is opt-in: the ID token then carries the device / IP / approximate location of this
  * sign-in (see login-events.service.ts), so apps do not have to collect it themselves.
  */
-export const SUPPORTED_SCOPES = ["openid", "profile", "email", "login_context"] as const;
+export const SUPPORTED_SCOPES = ["openid", "profile", "email", "login_context", "organizations"] as const;
 
 const AUTH_CODE_TTL_SEC = 60;
 const REFRESH_TOKEN_TTL_SEC = days(7) / 1000;
@@ -112,13 +114,18 @@ const issueTokens = async (params: {
   const user = await userRepository.findById(userId);
   if (!user || user.deletedAt) throw oauthError(400, "invalid_grant", "User no longer exists");
 
+  const claims = await appAccessService.claimsFor(userId, await requireClient(clientId), scope);
+
   const { rawToken: refreshToken } = generateToken(32);
   const stored: StoredRefreshToken = { userId, clientId, scope, isPublicClient };
   await redis.set(refreshTokenKey(refreshToken), JSON.stringify(stored), "EX", REFRESH_TOKEN_TTL_SEC);
 
   return {
-    id_token: generateOidcIdToken(userId, clientId, nonce, loginContext ? { login_context: loginContext } : {}),
-    access_token: generateOidcAccessToken(userId, clientId, scope),
+    id_token: generateOidcIdToken(userId, clientId, nonce, {
+      ...claims,
+      ...(loginContext && { login_context: loginContext }),
+    }),
+    access_token: generateOidcAccessToken(userId, clientId, scope, claims),
     refresh_token: refreshToken,
     token_type: "Bearer",
     expires_in: ACCESS_TOKEN_TTL_SEC,
@@ -146,7 +153,7 @@ export const oidcService = {
     const client = await clientService.verifyForAuthorization(context.client_id, context.redirect_uri);
     const scope = normalizeScope(context.scope);
 
-    await clientRepository.upsertConsent(userId, client.clientId, scope);
+    await appAccessService.connect(userId, client, scope);
 
     const event = await loginEventsService.record({
       userId,
@@ -155,6 +162,13 @@ export const oidcService = {
       brand: await clientService.brandForUser(client, userId),
       method,
       context: getClientContext(req),
+    });
+
+    void webhookService.emit(client.clientId, "user.login", {
+      sub: userId,
+      method,
+      // Device, IP and location are shared only with apps the user granted `login_context`
+      ...(event && scope.split(" ").includes("login_context") && { login_context: toLoginContextClaim(event) }),
     });
 
     const { rawToken: code } = generateToken(32);
@@ -218,12 +232,12 @@ export const oidcService = {
   async registerEmbedded(input: EmbeddedRegisterInput) {
     const client = await requireClient(input.client_id);
     const user = await authService.register(
-      { name: input.name, email: input.email, password: input.password, role: "customer" },
+      { name: input.name, email: input.email, password: input.password },
       clientService.brandOf(client),
     );
     // Signing up through the app's form is the user's first relationship with it: later app-branded
     // emails (reset, codes, alerts) are allowed for this user.
-    await clientRepository.upsertConsent(user.id, client.clientId, "openid profile email");
+    await appAccessService.connect(user.id, client, "openid profile email");
   },
 
   /** Marks the email verified. Runs from the app's own /verify-email page. */

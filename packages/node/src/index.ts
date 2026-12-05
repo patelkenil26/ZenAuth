@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { createRemoteJWKSet, errors as joseErrors, jwtVerify, type JWTVerifyGetKey } from "jose";
 
 export interface ZenAuthVerifierOptions {
@@ -14,7 +15,18 @@ export interface ZenAuthVerifierOptions {
   keys?: JWTVerifyGetKey;
 }
 
+export interface Organization {
+  id: string;
+  slug: string;
+  name: string;
+  role: "owner" | "admin" | "member";
+}
+
 export interface VerifiedToken {
+  /** The user's role in your app, if one applies. */
+  role?: string;
+  /** The user's teams. Present when the `organizations` scope was granted. */
+  orgs?: Organization[];
   /** ZenAuth user id. Stable: use it as the foreign key to your own user row. */
   userId: string;
   /** Client ID the token was issued to. */
@@ -34,6 +46,8 @@ export interface UserInfo {
   /** Present when the `email` scope was granted. */
   email?: string;
   email_verified?: boolean;
+  role?: string;
+  orgs?: Organization[];
 }
 
 export type TokenErrorCode =
@@ -115,6 +129,8 @@ export function createZenAuth(options: ZenAuthVerifierOptions) {
     return {
       userId: sub,
       clientId: tokenClient,
+      ...(typeof claims.role === "string" && { role: claims.role }),
+      ...(Array.isArray(claims.orgs) && { orgs: claims.orgs as Organization[] }),
       scopes: typeof claims.scope === "string" ? claims.scope.split(" ").filter(Boolean) : [],
       expiresAt: typeof claims.exp === "number" ? claims.exp : 0,
       claims,
@@ -143,3 +159,54 @@ export function createZenAuth(options: ZenAuthVerifierOptions) {
 }
 
 export type ZenAuth = ReturnType<typeof createZenAuth>;
+
+// ── Webhooks ────────────────────────────────────────────────
+export interface WebhookEvent {
+  /** Unique per delivery attempt group: store it to ignore retries you already handled. */
+  id: string;
+  type: "user.created" | "user.login" | "user.deleted" | "ping";
+  client_id: string;
+  created_at: string;
+  data: Record<string, unknown>;
+}
+
+export class ZenAuthWebhookError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ZenAuthWebhookError";
+  }
+}
+
+/**
+ * Checks the `ZenAuth-Signature` header and returns the event. Pass the RAW request body: re-serialised
+ * JSON does not match the signature.
+ *
+ * ```ts
+ * app.post("/webhooks/zenauth", express.raw({ type: "application/json" }), (req, res) => {
+ *   const event = verifyWebhook({ payload: req.body, signature: req.get("zenauth-signature"), secret });
+ *   res.sendStatus(200);
+ * });
+ * ```
+ */
+export function verifyWebhook(input: {
+  payload: string | Uint8Array;
+  signature: string | null | undefined;
+  secret: string;
+  /** Oldest accepted signature, to stop replays. Default 300 seconds. */
+  toleranceSec?: number;
+}): WebhookEvent {
+  const body = typeof input.payload === "string" ? input.payload : Buffer.from(input.payload).toString("utf8");
+  const match = /^t=(\d+),v1=([0-9a-f]{64})$/.exec(input.signature ?? "");
+  if (!match) throw new ZenAuthWebhookError("Missing or malformed ZenAuth-Signature header");
+  const [, timestamp, received] = match as unknown as [string, string, string];
+
+  if (!input.secret) throw new ZenAuthWebhookError("Webhook secret is not configured");
+  const expected = createHmac("sha256", input.secret).update(`${timestamp}.${body}`).digest();
+  if (!timingSafeEqual(expected, Buffer.from(received, "hex"))) {
+    throw new ZenAuthWebhookError("Webhook signature does not match");
+  }
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > (input.toleranceSec ?? 300)) {
+    throw new ZenAuthWebhookError("Webhook signature is too old");
+  }
+  return JSON.parse(body) as WebhookEvent;
+}

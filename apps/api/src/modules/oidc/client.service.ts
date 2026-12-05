@@ -57,7 +57,22 @@ export const clientService = {
     const client = await clientRepository.findOwned(clientId, developerId);
     if (!client) throw ApiError.notFound("Client not found or you don't have permission to update it.");
 
+    const roles = input.roles ?? client.roles;
+    if (input.defaultRole && !roles.includes(input.defaultRole)) {
+      throw ApiError.badRequest("The default role must be one of the app's roles.");
+    }
+    // A default that stops being a role is dropped
+    const defaultRole =
+      input.defaultRole !== undefined
+        ? input.defaultRole
+        : client.defaultRole && !roles.includes(client.defaultRole)
+          ? null
+          : undefined;
+
     await clientRepository.update(client.id, {
+      ...(input.roles !== undefined && { roles: input.roles }),
+      ...(defaultRole !== undefined && { defaultRole }),
+      ...(input.postLogoutRedirectUris !== undefined && { postLogoutRedirectUris: input.postLogoutRedirectUris }),
       ...(input.displayName && { displayName: input.displayName }),
       ...(input.applicationUrl && { applicationUrl: input.applicationUrl }),
       ...(input.redirectUri && { redirectUri: input.redirectUri }),

@@ -70,13 +70,30 @@ export const generateOidcIdToken = (
     keyid: getKeyId(),
   });
 
-export const generateOidcAccessToken = (userId: string, clientId: string, scope: string) =>
-  jwt.sign({ sub: userId, client_id: clientId, scope }, getSigningKeys().privateKey, {
+export const generateOidcAccessToken = (
+  userId: string,
+  clientId: string,
+  scope: string,
+  /** `role` / `orgs`, so an API can authorize a request without calling ZenAuth. */
+  extraClaims: Record<string, unknown> = {},
+) =>
+  jwt.sign({ ...extraClaims, sub: userId, client_id: clientId, scope }, getSigningKeys().privateKey, {
     algorithm: "RS256",
     expiresIn: OIDC_TOKEN_TTL,
     issuer: config.jwt.issuer,
     keyid: getKeyId(),
   });
+
+/**
+ * `id_token_hint` of a logout request. An expired ID token is still proof of who signed in
+ * (OpenID RP-Initiated Logout), so only the signature and issuer are checked.
+ */
+export const verifyIdTokenHint = (token: string) =>
+  jwt.verify(token, getSigningKeys().publicKey, {
+    algorithms: ["RS256"],
+    issuer: config.jwt.issuer,
+    ignoreExpiration: true,
+  }) as { sub?: string; aud?: string };
 
 export interface OidcAccessTokenPayload {
   sub: string;

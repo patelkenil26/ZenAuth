@@ -33,7 +33,7 @@ export type BrandResolver = (userId: string) => Promise<EmailBrand | undefined>;
 export const authService = {
   /** `brand`: send the verification email as this app (sign-up from the app's own form). */
   async register(input: RegisterInput, brand?: EmailBrand): Promise<PublicUser> {
-    const { name, email, username, phone, password, role } = input;
+    const { name, email, username, phone, password } = input;
 
     const existing = await userRepository.findByAnyIdentifier({ email, username, phone });
     if (existing) {
@@ -52,7 +52,6 @@ export const authService = {
       email,
       username,
       phone,
-      role,
       password: await hashPassword(password),
       verificationToken: hashedToken,
     });

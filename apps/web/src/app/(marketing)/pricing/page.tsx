@@ -51,7 +51,7 @@ export default function PricingPage() {
         <div className="grid items-stretch gap-5 lg:grid-cols-3">
           {plans.map((p, i) => (
             <Reveal key={p.name} delay={i * 80}>
-              <div className={`mk-card mk-lift flex h-full flex-col p-8 ${p.highlight ? "!border-primary ring-4 ring-primary/10" : ""}`}>
+              <div className={`mk-card mk-lift flex h-full flex-col p-8 ${p.highlight ? "mk-featured" : ""}`}>
                 <div className="flex min-h-9 items-center justify-between gap-3">
                   <h2 className="text-lg font-semibold text-foreground">{p.name}</h2>
                   {p.highlight && <span className="mk-chip !text-primary">Recommended</span>}

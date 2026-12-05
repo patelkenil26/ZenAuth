@@ -4,6 +4,7 @@ import React from "react";
 import { ShieldAlert, ArrowRight, Check, AlertTriangle, Loader2, CheckCircle2, Lock, Phone, Mail, User, KeyRound, RefreshCw } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { AppLogo, brandStyle } from "@/shared/components/AppBrand";
 import { useConsent } from "../hooks/useConsent";
 
 /** What each scope means, in words the user can judge. */
@@ -12,6 +13,7 @@ const SCOPE_LABELS: Record<string, string> = {
   profile: "Your name",
   email: "Your email address and whether it is verified",
   login_context: "Details of this sign-in: your device, IP address and approximate location",
+  organizations: "The teams you belong to in this app, and your role in them",
 };
 
 export function ConsentScreen() {
@@ -76,12 +78,10 @@ export function ConsentScreen() {
   );
 
   return (
-    <div className="ca-fade-up space-y-8">
+    <div className="ca-fade-up space-y-8" style={brandStyle(authData.branding)}>
       {/* App Logos & Connection */}
       <div className="flex items-center justify-center gap-6">
-        <div className="flex items-center justify-center h-14 w-14 rounded-[14px] bg-accent shadow-sm border border-border/50 text-lg font-bold text-primary uppercase">
-          {appName.substring(0, 2)}
-        </div>
+        <AppLogo name={appName} logoUrl={authData.branding?.logoUrl} />
         <div className="text-muted-foreground/40">
           <ArrowRight className="h-5 w-5 animate-pulse" />
         </div>

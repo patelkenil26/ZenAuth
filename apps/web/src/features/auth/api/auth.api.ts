@@ -1,4 +1,5 @@
 import { apiClient } from "@/shared/lib/apiClient";
+import { OIDC_BASE } from "@/shared/lib/oidcBase";
 import { RegisterFormData } from "../schemas/auth.schema";
 
 export const authApi = {
@@ -21,10 +22,10 @@ export const authApi = {
     return apiClient.put(`/auth/reset-password/${token}`, data);
   },
   authorize: async (params: any) => {
-    return apiClient.get("/o/authorize", { params });
+    return apiClient.get(`${OIDC_BASE}/o/authorize`, { params });
   },
   authorizeSubmit: async (data: any) => {
-    return apiClient.post("/o/authorize", data);
+    return apiClient.post(`${OIDC_BASE}/o/authorize`, data);
   },
   requestMagicLink: async (data: { email: string; captchaToken: string }) => {
     return apiClient.post("/auth/magic-link", data);

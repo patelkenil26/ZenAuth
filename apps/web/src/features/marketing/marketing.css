@@ -64,3 +64,120 @@
   .mk-lift, .mk-lift:hover { transition: none; transform: none; }
   .mk-flow::after { display: none; }
 }
+
+/* ===== Premium layer ===== */
+
+/* Aurora + fading grid behind page openers */
+.mk-hero { position: relative; overflow: hidden; isolation: isolate; }
+.mk-backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(#000 40%, transparent 96%); mask-image: linear-gradient(#000 40%, transparent 96%); }
+.mk-backdrop::before {
+  content: ""; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px; background-position: center top;
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 78%);
+  mask-image: radial-gradient(70% 60% at 50% 0%, #000, transparent 78%);
+}
+.mk-backdrop i { position: absolute; display: block; border-radius: 9999px; filter: blur(90px); will-change: transform; }
+.mk-backdrop i:nth-child(1) { width: 36rem; height: 26rem; left: 4%; top: -14rem; background: color-mix(in oklab, var(--zen-mid) 38%, transparent); animation: mk-drift 14s ease-in-out infinite alternate; }
+.mk-backdrop i:nth-child(2) { width: 32rem; height: 24rem; right: 2%; top: -10rem; background: color-mix(in oklab, var(--zen-bright) 28%, transparent); animation: mk-drift 18s ease-in-out -6s infinite alternate-reverse; }
+.mk-backdrop i:nth-child(3) { width: 28rem; height: 20rem; left: 36%; top: 6rem; background: color-mix(in oklab, var(--zen-rust) 24%, transparent); animation: mk-drift 22s ease-in-out -3s infinite alternate; }
+@keyframes mk-drift { from { transform: translate3d(-3rem, -1rem, 0) scale(1); } to { transform: translate3d(4rem, 3rem, 0) scale(1.18); } }
+
+/* Gradient headline accent with a slow shimmer */
+.mk-root h1 .ca-text-brand, .mk-gradient-text {
+  background: linear-gradient(100deg, var(--zen-rust), var(--zen-mid) 25%, var(--zen-soft) 50%, var(--zen-mid) 75%, var(--zen-rust));
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: mk-shimmer 7s linear infinite; padding-bottom: .08em;
+}
+.dark .mk-root h1 .ca-text-brand, .dark .mk-gradient-text { background-image: linear-gradient(100deg, var(--zen-mid), var(--zen-bright) 28%, var(--zen-soft) 50%, var(--zen-bright) 72%, var(--zen-mid)); }
+@keyframes mk-shimmer { to { background-position: -220% 0; } }
+
+/* Announcement pill */
+.mk-pill {
+  display: inline-flex; align-items: center; gap: .6rem; margin-bottom: 1.75rem; padding: .4rem .9rem .4rem .45rem; border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--primary) 30%, var(--border)); background: color-mix(in oklab, var(--card) 70%, transparent);
+  backdrop-filter: blur(10px); font-size: .8125rem; font-weight: 500; color: var(--text-soft); transition: border-color .25s;
+}
+.mk-pill:hover { border-color: var(--primary); }
+.mk-pill b { border-radius: 9999px; background: var(--gradient-zen); color: var(--primary-foreground); padding: .1rem .55rem; font-size: .72rem; }
+.mk-pill svg { transition: transform .25s; }
+.mk-pill:hover svg { transform: translateX(3px); }
+
+/* Product demo sits on a glowing, gradient-edged plinth */
+.mk-demo { position: relative; margin-top: 3.5rem; border-radius: 2rem; padding: 1px; isolation: isolate;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 55%, transparent), color-mix(in oklab, var(--border) 70%, transparent) 45%, transparent); }
+.mk-demo::before { content: ""; position: absolute; inset: 10% 12% 30%; z-index: -1; background: var(--gradient-zen); filter: blur(80px); opacity: .35; animation: mk-breathe 6s ease-in-out infinite; }
+.mk-demo > div { border-radius: calc(2rem - 1px); overflow: hidden; background: color-mix(in oklab, var(--card) 82%, transparent); backdrop-filter: blur(16px); padding: .5rem .5rem 0; }
+@keyframes mk-breathe { 50% { opacity: .55; transform: scale(1.06); } }
+
+/* Moving strip of the standards the server speaks */
+.mk-marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.mk-marquee > div { display: flex; width: max-content; animation: mk-marquee 34s linear infinite; }
+.mk-marquee ul { display: flex; gap: 3.5rem; padding-right: 3.5rem; }
+.mk-marquee li { white-space: nowrap; font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; color: var(--muted-foreground); }
+.mk-marquee:hover > div { animation-play-state: paused; }
+@keyframes mk-marquee { to { transform: translateX(-50%); } }
+
+/* Cards: cursor spotlight and a lit border (--mx/--my set by <Spotlight />) */
+.mk-card { background: linear-gradient(180deg, color-mix(in oklab, var(--primary) 4%, var(--card)), var(--card) 40%); isolation: isolate; }
+.mk-card::before, .mk-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s; }
+.mk-card::before { z-index: -1; background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--primary) 16%, transparent), transparent 62%); }
+.mk-card::after {
+  inset: -1px; padding: 1px; background: radial-gradient(16rem circle at var(--mx, 50%) var(--my, 0%), var(--zen-bright), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.mk-card:hover::before, .mk-card:hover::after { opacity: 1; }
+.mk-lift:hover { transform: translateY(-5px); }
+.mk-icon { color: var(--primary-foreground); background: var(--gradient-zen); box-shadow: inset 0 1px 0 oklch(1 0 0 / .3), 0 10px 22px -12px var(--zen-mid); transition: transform .35s cubic-bezier(.2,.8,.2,1.4); }
+.mk-card:hover .mk-icon { transform: scale(1.08) rotate(-4deg); }
+
+/* Highlighted plan: rotating gradient edge */
+@property --mk-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.mk-featured { border: 1.5px solid transparent !important; background: linear-gradient(var(--card), var(--card)) padding-box, conic-gradient(from var(--mk-angle), var(--zen-rust), var(--zen-soft), var(--zen-mid), var(--border), var(--zen-rust)) border-box !important; animation: mk-rotate 6s linear infinite; box-shadow: 0 40px 80px -45px var(--zen-mid); }
+@keyframes mk-rotate { to { --mk-angle: 360deg; } }
+
+/* UI stages: warm glow, gently floating product card */
+.mk-stage { position: relative; overflow: hidden; isolation: isolate; }
+.mk-stage::before { content: ""; position: absolute; z-index: -1; width: 75%; height: 70%; left: 12%; top: 18%; border-radius: 9999px; background: var(--gradient-zen); filter: blur(70px); opacity: .22; animation: mk-breathe 7s ease-in-out infinite; }
+.mk-ui { animation: mk-float 7s ease-in-out infinite; }
+@keyframes mk-float { 50% { transform: translateY(-9px); } }
+.mk-row { transition: background-color .25s; }
+.mk-row:hover { background: color-mix(in oklab, var(--primary) 7%, transparent); }
+
+/* Bands and headings */
+.mk-band { position: relative; background: linear-gradient(180deg, var(--surface-soft), color-mix(in oklab, var(--surface-soft) 55%, var(--background))); border-block-color: color-mix(in oklab, var(--border) 60%, transparent); }
+.mk-band::before { content: ""; position: absolute; top: -1px; left: 15%; right: 15%; height: 1px; background: linear-gradient(90deg, transparent, var(--zen-mid), transparent); opacity: .7; }
+.mk-chip { transition: transform .25s, border-color .25s; }
+.mk-chip:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--primary) 50%, var(--border)); }
+
+/* Closing band: slowly moving mesh */
+.mk-cta { position: relative; background:
+    radial-gradient(32rem 20rem at 12% 120%, oklch(0.45 0.14 30 / .65), transparent 62%),
+    radial-gradient(38rem 22rem at 88% -20%, oklch(0.66 0.16 48 / .6), transparent 62%),
+    radial-gradient(24rem 18rem at 55% 130%, oklch(0.73 0.13 70 / .3), transparent 62%),
+    oklch(0.17 0.015 40);
+  background-size: 140% 140%; animation: mk-mesh 12s ease-in-out infinite alternate; box-shadow: 0 50px 90px -55px var(--zen-mid); }
+@keyframes mk-mesh { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+
+/* Richer scroll entrance on these pages */
+.mk-root .reveal { transition: opacity .8s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), transform .8s cubic-bezier(.2,.7,.2,1) var(--d, 0ms), filter .8s var(--d, 0ms); }
+.mk-root .reveal[data-armed="true"]:not([data-in="true"]) { opacity: 0; transform: translateY(32px) scale(.98); filter: blur(8px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-backdrop i, .mk-demo::before, .mk-stage::before, .mk-ui, .mk-featured, .mk-cta, .mk-marquee > div,
+  .mk-root h1 .ca-text-brand, .mk-gradient-text { animation: none; }
+  .mk-card:hover .mk-icon, .mk-chip:hover { transform: none; }
+}
+
+/* FAQ accordion: the grid row animates from 0 to the answer's height */
+.mk-faq { transition: border-color .3s; }
+.mk-faq[data-open="true"] { border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); }
+.mk-faq-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .4s cubic-bezier(.2,.7,.2,1), visibility .4s; }
+.mk-faq-panel > div { overflow: hidden; min-height: 0; opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .4s cubic-bezier(.2,.7,.2,1); }
+.mk-faq[data-open="true"] .mk-faq-panel { grid-template-rows: 1fr; visibility: visible; }
+.mk-faq[data-open="true"] .mk-faq-panel > div { opacity: 1; transform: none; }
+.mk-faq-icon { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.mk-faq[data-open="true"] .mk-faq-icon { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .mk-faq-panel, .mk-faq-panel > div, .mk-faq-icon { transition: none; } }

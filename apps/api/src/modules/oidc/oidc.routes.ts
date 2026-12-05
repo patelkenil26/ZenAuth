@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { validate } from "../../common/middleware/validate.middleware";
 import { verifyCaptcha } from "../../common/middleware/captcha.middleware";
-import { authLimiter, emailActionLimiter, strictAuthLimiter } from "../../common/middleware/rate-limiter.middleware";
+import { authLimiter, emailActionLimiter, oidcServerLimiter, strictAuthLimiter, tokenFailureLimiter } from "../../common/middleware/rate-limiter.middleware";
 import { authorizeRole } from "../../common/middleware/rbac.middleware";
 import { ROLES } from "../../common/constants/roles";
 import { authenticate } from "../auth/auth.middleware";
@@ -17,6 +17,7 @@ import {
   embeddedRegisterDto,
   embeddedResetPasswordDto,
   embeddedVerifyEmailDto,
+  logoutDto,
   registerClientDto,
   revokeDto,
   tokenDto,
@@ -53,6 +54,10 @@ router.delete(
   validate({ params: clientIdParamDto }),
   clients.deleteClient,
 );
+
+// ── Logout. The page is on the frontend; the session cookie is SameSite=Strict, so other sites cannot post here ──
+router.get("/o/logout/context", validate({ query: logoutDto }), controller.logoutContext);
+router.post("/o/logout", validate({ body: logoutDto }), controller.logout);
 
 // ── Authorization-code flow ─────────────────────────────────
 router.get("/o/authorize", validate({ query: authorizeQueryDto }), controller.authorize);
@@ -111,8 +116,8 @@ router.post(
   validate({ body: embeddedResetPasswordDto }),
   controller.resetPasswordEmbedded,
 );
-router.post("/o/token", authLimiter, validate({ body: tokenDto }), controller.token);
-router.get("/o/userinfo", oidcAuthenticate, controller.userInfo);
-router.post("/o/revoke", authLimiter, validate({ body: revokeDto }), controller.revoke);
+router.post("/o/token", oidcServerLimiter, tokenFailureLimiter, validate({ body: tokenDto }), controller.token);
+router.get("/o/userinfo", oidcServerLimiter, oidcAuthenticate, controller.userInfo);
+router.post("/o/revoke", oidcServerLimiter, validate({ body: revokeDto }), controller.revoke);
 
 export default router;
