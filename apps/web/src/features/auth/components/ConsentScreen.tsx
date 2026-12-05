@@ -93,7 +93,7 @@ export function ConsentScreen() {
             </svg>
           </div>
           <span className="text-[1.15rem] font-bold tracking-tight">
-            Chai<span className="ca-text-chai">Auth</span>
+            Zen<span className="ca-text-brand">Auth</span>
           </span>
         </div>
       </div>
@@ -103,7 +103,7 @@ export function ConsentScreen() {
           Connect to {appName}
         </h1>
         <p className="text-sm leading-6 text-muted-foreground">
-          <strong className="text-foreground font-medium">{appName}</strong> wants to access your ChaiAuth account.
+          <strong className="text-foreground font-medium">{appName}</strong> wants to access your ZenAuth account.
         </p>
       </div>
 

@@ -47,7 +47,7 @@ export function DeveloperPageContent() {
             </IconTile>
             <h2 className="mt-5 text-lg font-semibold text-foreground">No applications yet</h2>
             <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-              Create your first OAuth client to add &quot;Sign in with ChaiAuth&quot; to an app.
+              Create your first OAuth client to add &quot;Sign in with ZenAuth&quot; to an app.
             </p>
             <button className="ca-btn ca-btn-primary mt-6" onClick={() => setCreateOpen(true)}>
               <Plus className="h-4 w-4" /> Create application

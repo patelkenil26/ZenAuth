@@ -97,7 +97,7 @@ export const clientService = {
 
   /**
    * The app's brand, but only for a user who has signed up / signed in to it. Anyone can register an app
-   * with any name and URL, so without this check an app could send ChaiAuth-sent mail (with links to its own
+   * with any name and URL, so without this check an app could send ZenAuth-sent mail (with links to its own
    * domain) to arbitrary people.
    */
   async brandForUser(client: SelectClient, userId: string): Promise<EmailBrand | undefined> {

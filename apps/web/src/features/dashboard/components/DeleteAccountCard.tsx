@@ -24,7 +24,7 @@ export function DeleteAccountCard() {
           <div>
             <h2 className="text-base font-semibold text-foreground">Danger Zone</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Permanently delete your ChaiAuth account and all associated data.
+              Permanently delete your ZenAuth account and all associated data.
             </p>
           </div>
         </div>

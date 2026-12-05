@@ -7,7 +7,7 @@ const toBase64Url = (bytes: Uint8Array): string => {
 const getCrypto = (): Crypto => {
   const c = globalThis.crypto;
   if (!c?.subtle) {
-    throw new Error("ChaiAuth needs the Web Crypto API. Serve your app over HTTPS (localhost is fine for development).");
+    throw new Error("ZenAuth needs the Web Crypto API. Serve your app over HTTPS (localhost is fine for development).");
   }
   return c;
 };

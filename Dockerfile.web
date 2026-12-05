@@ -1,5 +1,5 @@
 # =========================================================================
-# Production image for the ChaiAuth dashboard (apps/web, Next.js standalone)
+# Production image for the ZenAuth dashboard (apps/web, Next.js standalone)
 # =========================================================================
 FROM node:20-alpine AS base
 RUN npm install -g pnpm@9.0.0

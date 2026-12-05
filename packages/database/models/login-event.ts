@@ -10,7 +10,7 @@ import {
 import { usersTable } from "./user";
 
 /**
- * One row per successful "Login with ChaiAuth" sign-in to a registered app: who, from which device and
+ * One row per successful "Login with ZenAuth" sign-in to a registered app: who, from which device and
  * (approximate) place. Apps that request the `login_context` scope receive the same data in the ID token,
  * so they never have to collect it themselves.
  */

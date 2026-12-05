@@ -14,6 +14,6 @@ let dummyHash: Promise<string> | undefined;
  * response time cannot be used to tell "unknown user" from "wrong password" (user enumeration).
  */
 export const burnPasswordCheck = async (plain: string): Promise<void> => {
-  dummyHash ??= hashPassword("chaiauth-timing-equaliser");
+  dummyHash ??= hashPassword("zenauth-timing-equaliser");
   await bcrypt.compare(plain, await dummyHash);
 };

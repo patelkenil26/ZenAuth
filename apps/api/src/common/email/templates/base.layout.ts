@@ -1,5 +1,5 @@
 import { escapeHtml } from "../../utils/html";
-import { chaiAuthBrand, type EmailBrand } from "../brand";
+import { zenAuthBrand, type EmailBrand } from "../brand";
 
 /**
  * Shared building blocks for every transactional email.
@@ -127,10 +127,10 @@ const headerHtml = (brand: EmailBrand) => {
                     <img src="${escapeHtml(brand.logoUrl)}" width="36" height="36" alt="${escapeHtml(brand.name)}" style="display: block; width: 36px; height: 36px; border-radius: 9px;">
                   </td>`
     : "";
-  // ChaiAuth keeps its two-tone wordmark; an app is shown by plain name
+  // ZenAuth keeps its two-tone wordmark; an app is shown by plain name
   const wordmark = brand.isApp
     ? escapeHtml(brand.name)
-    : `Chai<span class="e-brandword" style="color: ${C.brand};">Auth</span>`;
+    : `Zen<span class="e-brandword" style="color: ${C.brand};">Auth</span>`;
   return `<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 28px 0;">
                 <tr>
                   ${logo}
@@ -152,8 +152,8 @@ const footerHtml = (brand: EmailBrand) => {
               &copy; ${new Date().getFullYear()} ${escapeHtml(brand.name)}. This is an automated message, please do not reply.`;
 };
 
-/** Wraps `content` (already-safe HTML) in the email shell, branded as ChaiAuth or as the given app. */
-export const baseTemplate = (title: string, content: string, preheader = "", brand: EmailBrand = chaiAuthBrand()) => {
+/** Wraps `content` (already-safe HTML) in the email shell, branded as ZenAuth or as the given app. */
+export const baseTemplate = (title: string, content: string, preheader = "", brand: EmailBrand = zenAuthBrand()) => {
   const html = `
 <!DOCTYPE html>
 <html lang="en" style="color-scheme: light dark; supported-color-schemes: light dark;">

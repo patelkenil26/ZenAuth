@@ -36,7 +36,7 @@
 }
 
 :root {
-  /* ===== Light: warm cream "chai with milk" ===== */
+  /* ===== Light: warm cream ===== */
   --background: oklch(0.975 0.012 80);
   --foreground: oklch(0.22 0.02 50);
   --card: oklch(0.992 0.006 80);
@@ -80,11 +80,11 @@
   --glow: color-mix(in oklab, oklch(0.65 0.18 48) 30%, transparent);
   --grain-opacity: 0.05;
 
-  --chai-soft: oklch(0.74 0.14 66);
-  --chai-bright: oklch(0.68 0.17 54);
-  --chai-mid: oklch(0.62 0.19 45);
-  --chai-rust: oklch(0.52 0.17 38);
-  --gradient-chai: linear-gradient(105deg, var(--chai-soft) 0%, var(--chai-bright) 34%, var(--chai-mid) 66%, var(--chai-rust) 100%);
+  --zen-soft: oklch(0.74 0.14 66);
+  --zen-bright: oklch(0.68 0.17 54);
+  --zen-mid: oklch(0.62 0.19 45);
+  --zen-rust: oklch(0.52 0.17 38);
+  --gradient-zen: linear-gradient(105deg, var(--zen-soft) 0%, var(--zen-bright) 34%, var(--zen-mid) 66%, var(--zen-rust) 100%);
   --good: oklch(0.55 0.13 152);
 
   --font-sans: "Manrope", sans-serif;
@@ -140,10 +140,10 @@
   --glow: color-mix(in oklab, oklch(0.69 0.19 43) 38%, transparent);
   --grain-opacity: 0.045;
   --dark-on-image: oklch(0.96 0.006 70);
-  --chai-soft: oklch(0.84 0.105 66);
-  --chai-bright: oklch(0.76 0.155 56);
-  --chai-mid: oklch(0.69 0.19 43);
-  --chai-rust: oklch(0.55 0.17 37);
+  --zen-soft: oklch(0.84 0.105 66);
+  --zen-bright: oklch(0.76 0.155 56);
+  --zen-mid: oklch(0.69 0.19 43);
+  --zen-rust: oklch(0.55 0.17 37);
   --good: oklch(0.77 0.11 148);
 
   /* Toast colors - dark */
@@ -184,15 +184,15 @@
   }
 }
 
-/* ===== ChaiAuth Design System ===== */
+/* ===== ZenAuth Design System ===== */
 
 /* --- Page canvas: soft ambient light + grain (steam / paper feel) --- */
 .ca-root {
   font-family: var(--font-sans);
   color: var(--foreground);
   background:
-    radial-gradient(56rem 32rem at 90% -14%, color-mix(in oklab, var(--chai-mid) 11%, transparent), transparent 62%),
-    radial-gradient(40rem 28rem at -12% 114%, color-mix(in oklab, var(--chai-rust) 7%, transparent), transparent 60%),
+    radial-gradient(56rem 32rem at 90% -14%, color-mix(in oklab, var(--zen-mid) 11%, transparent), transparent 62%),
+    radial-gradient(40rem 28rem at -12% 114%, color-mix(in oklab, var(--zen-rust) 7%, transparent), transparent 60%),
     var(--background);
   min-height: 100vh;
 }
@@ -253,7 +253,7 @@ body::after {
 }
 
 /* --- Heading emphasis: solid accent colour (no gradient text) --- */
-.ca-text-chai { color: var(--primary); }
+.ca-text-brand { color: var(--primary); }
 
 /* --- Typography --- */
 h1, h2, h3, .ca-display { letter-spacing: -0.025em; }
@@ -280,18 +280,18 @@ h1, h2, h3, .ca-display { letter-spacing: -0.025em; }
 .ca-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
 .ca-btn-primary {
-  background: var(--gradient-chai);
+  background: var(--gradient-zen);
   color: var(--primary-foreground);
   box-shadow:
     inset 0 1px 0 oklch(1 0 0 / 30%),
     0 1px 2px color-mix(in oklab, var(--shadow-color) 50%, transparent),
-    0 12px 28px -14px color-mix(in oklab, var(--chai-mid) 75%, transparent);
+    0 12px 28px -14px color-mix(in oklab, var(--zen-mid) 75%, transparent);
 }
 .ca-btn-primary:hover:not(:disabled) {
   box-shadow:
     inset 0 1px 0 oklch(1 0 0 / 36%),
     0 1px 2px color-mix(in oklab, var(--shadow-color) 50%, transparent),
-    0 18px 38px -14px color-mix(in oklab, var(--chai-mid) 90%, transparent);
+    0 18px 38px -14px color-mix(in oklab, var(--zen-mid) 90%, transparent);
   transform: translateY(-2px);
 }
 .ca-btn-primary:active:not(:disabled) { transform: translateY(0) scale(.97); }
@@ -403,9 +403,9 @@ html { scroll-behavior: smooth; }
 /* Aurora background */
 .ca-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .ca-aurora > span { position: absolute; border-radius: 9999px; filter: blur(80px); opacity: .55; animation: aurora-drift 16s ease-in-out infinite alternate; }
-.ca-aurora > span:nth-child(1) { width: 38rem; height: 38rem; left: -8rem; top: -14rem; background: color-mix(in oklab, var(--chai-mid) 55%, transparent); }
-.ca-aurora > span:nth-child(2) { width: 32rem; height: 32rem; right: -6rem; top: -8rem; background: color-mix(in oklab, var(--chai-bright) 38%, transparent); animation-duration: 21s; animation-delay: -6s; }
-.ca-aurora > span:nth-child(3) { width: 30rem; height: 30rem; left: 38%; top: 12rem; background: color-mix(in oklab, var(--chai-rust) 40%, transparent); animation-duration: 25s; animation-delay: -11s; }
+.ca-aurora > span:nth-child(1) { width: 38rem; height: 38rem; left: -8rem; top: -14rem; background: color-mix(in oklab, var(--zen-mid) 55%, transparent); }
+.ca-aurora > span:nth-child(2) { width: 32rem; height: 32rem; right: -6rem; top: -8rem; background: color-mix(in oklab, var(--zen-bright) 38%, transparent); animation-duration: 21s; animation-delay: -6s; }
+.ca-aurora > span:nth-child(3) { width: 30rem; height: 30rem; left: 38%; top: 12rem; background: color-mix(in oklab, var(--zen-rust) 40%, transparent); animation-duration: 25s; animation-delay: -11s; }
 @keyframes aurora-drift {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
   50%  { transform: translate3d(4rem, 3rem, 0) scale(1.12); }
@@ -413,7 +413,7 @@ html { scroll-behavior: smooth; }
 }
 
 /* Heading emphasis: static solid accent (kept as an alias for existing markup) */
-.ca-text-chai-anim { color: var(--primary); }
+.ca-text-brand-anim { color: var(--primary); }
 
 /* Floating elements */
 .ca-float { animation: ca-float 6s ease-in-out infinite; }
@@ -430,7 +430,7 @@ html { scroll-behavior: smooth; }
 .ca-spot { position: relative; overflow: hidden; transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .3s; }
 .ca-spot::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--chai-mid) 22%, transparent), transparent 60%);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--zen-mid) 22%, transparent), transparent 60%);
 }
 .ca-spot:hover { transform: translateY(-4px); border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); }
 .ca-spot:hover::after { opacity: 1; }
@@ -439,7 +439,7 @@ html { scroll-behavior: smooth; }
 .ca-glow-border { position: relative; }
 .ca-glow-border::before {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: conic-gradient(from var(--ang, 0deg), transparent 0 55%, var(--chai-bright) 75%, var(--chai-mid) 90%, transparent);
+  background: conic-gradient(from var(--ang, 0deg), transparent 0 55%, var(--zen-bright) 75%, var(--zen-mid) 90%, transparent);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude;
   animation: ca-spin 6s linear infinite;
@@ -491,7 +491,7 @@ details.ca-faq[open] > .ca-faq-body { animation: ca-fade-up .35s cubic-bezier(.2
 
 .ca-tile {
   display: grid; place-items: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border-radius: .85rem; color: var(--primary);
-  background: linear-gradient(145deg, color-mix(in oklab, var(--chai-mid) 26%, transparent), color-mix(in oklab, var(--chai-rust) 9%, transparent));
+  background: linear-gradient(145deg, color-mix(in oklab, var(--zen-mid) 26%, transparent), color-mix(in oklab, var(--zen-rust) 9%, transparent));
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 8%), 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent);
 }
 .ca-tile-danger {
@@ -502,15 +502,15 @@ details.ca-faq[open] > .ca-faq-body { animation: ca-fade-up .35s cubic-bezier(.2
 
 .ca-avatar {
   display: grid; place-items: center; flex-shrink: 0; border-radius: 9999px; color: var(--primary-foreground); font-family: "Sora", sans-serif; font-weight: 700;
-  background: var(--gradient-chai); box-shadow: inset 0 1px 0 oklch(1 0 0 / 30%), 0 8px 24px -10px color-mix(in oklab, var(--chai-mid) 80%, transparent);
+  background: var(--gradient-zen); box-shadow: inset 0 1px 0 oklch(1 0 0 / 30%), 0 8px 24px -10px color-mix(in oklab, var(--zen-mid) 80%, transparent);
 }
 
 .ca-nav-link { position: relative; display: flex; align-items: center; gap: .75rem; height: 2.6rem; padding: 0 .85rem; border-radius: .8rem; font-size: .875rem; font-weight: 500;
   color: var(--muted-foreground); transition: background-color .2s, color .2s, transform .2s; }
 .ca-nav-link:hover { color: var(--foreground); background: color-mix(in oklab, var(--accent) 70%, transparent); transform: translateX(2px); }
 .ca-nav-link[aria-current="page"] { color: var(--foreground); background: linear-gradient(90deg, color-mix(in oklab, var(--primary) 16%, transparent), transparent); }
-.ca-nav-link[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 9999px; background: var(--gradient-chai);
-  box-shadow: 0 0 12px var(--chai-mid); }
+.ca-nav-link[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px; border-radius: 9999px; background: var(--gradient-zen);
+  box-shadow: 0 0 12px var(--zen-mid); }
 .ca-nav-link[aria-current="page"] svg { color: var(--primary); }
 
 .custom-scrollbar { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--border) 90%, transparent) transparent; }
@@ -562,7 +562,7 @@ details.ca-faq[open] > .ca-faq-body { animation: ca-fade-up .35s cubic-bezier(.2
   width: 64rem;
   height: 30rem;
   transform: translateX(-50%);
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--chai-mid) 13%, transparent), transparent);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--zen-mid) 13%, transparent), transparent);
 }
 .dark .ca-float, .dark .ca-float-slow { animation: none; }
 
@@ -621,8 +621,8 @@ details.ca-faq[open] > .ca-faq-body { animation: ca-fade-up .35s cubic-bezier(.2
   animation: none;
   opacity: 1;
   background: linear-gradient(180deg,
-    color-mix(in oklab, var(--chai-bright) 80%, transparent) 0%,
-    color-mix(in oklab, var(--chai-rust) 18%, transparent) 38%,
+    color-mix(in oklab, var(--zen-bright) 80%, transparent) 0%,
+    color-mix(in oklab, var(--zen-rust) 18%, transparent) 38%,
     transparent 78%);
 }
 

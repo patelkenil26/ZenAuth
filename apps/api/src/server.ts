@@ -24,7 +24,7 @@ export const app = express();
 app.set("trust proxy", 1);
 
 const openApiDocument = generateOpenApiDocument(serverRouter, {
-  title: "ChaiAuth OpenAPI",
+  title: "ZenAuth OpenAPI",
   version: "1.0.0",
   baseUrl: config.app.baseUrl.concat("/api"),
 });
@@ -69,10 +69,10 @@ app.use(cookieParser());
 
 // ── Health (before rate limiting so probes never get throttled) ──
 app.get("/", (_req, res) => {
-  res.json({ message: "ChaiAuth is up and running..." });
+  res.json({ message: "ZenAuth is up and running..." });
 });
 app.get("/health", (_req, res) => {
-  res.json({ message: "ChaiAuth server is healthy", healthy: true });
+  res.json({ message: "ZenAuth server is healthy", healthy: true });
 });
 
 app.use(globalLimiter);

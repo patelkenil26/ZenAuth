@@ -1,4 +1,4 @@
-/* ChaiAuth hero demo. Everything is scoped under .cd. */
+/* ZenAuth hero demo. Everything is scoped under .cd. */
 
 /* The page is the ground: no plate behind the window. */
 .cd {
@@ -13,7 +13,7 @@
   background: transparent;
   border-radius: 20px;
 
-  /* ChaiAuth's look, mapped from globals.css */
+  /* ZenAuth's look, mapped from globals.css */
   --ss-accent: oklch(0.6 0.18 46);
   --ss-accent-2: oklch(0.52 0.17 38);
   --ss-font: "Manrope", system-ui, sans-serif;
@@ -38,7 +38,7 @@
   --ss-chrome: oklch(0.975 0.01 78);
 }
 
-/* The primary button wears the site's chai gradient */
+/* The primary button wears the site's amber gradient */
 .cd .ss-button[data-variant="primary"] {
   background: linear-gradient(105deg, oklch(0.74 0.14 66) 0%, oklch(0.66 0.18 50) 45%, oklch(0.54 0.17 40) 100%);
   color: oklch(0.99 0.01 80);

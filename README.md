@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="apps/web/public/logo/chaiauth-app-icon-512.png" alt="ChaiAuth logo" width="96" />
+<img src="apps/web/public/logo/zenauth-app-icon-512.png" alt="ZenAuth logo" width="96" />
 
-# ChaiAuth
+# ZenAuth
 
 **A self-hostable OpenID Connect identity provider, built from scratch.**
 
 Passwords, social login, magic links, MFA, passkeys, a developer console,<br />
-and React + Node SDKs to add "Login with ChaiAuth" to any app.
+and React + Node SDKs to add "Login with ZenAuth" to any app.
 
-[**Live demo**](https://chaiauth.kenilpatel.in) · [**Documentation**](https://chaiauth.kenilpatel.in/docs) · [**OIDC discovery**](https://auth-api.kenilpatel.in/.well-known/openid-configuration) · [**Deployment guide**](DEPLOYMENT.md)
+[**Live demo**](https://zenauth.kenilpatel.in) · [**Documentation**](https://zenauth.kenilpatel.in/docs) · [**OIDC discovery**](https://auth-api.kenilpatel.in/.well-known/openid-configuration) · [**Deployment guide**](DEPLOYMENT.md)
 
 [![CI/CD](https://github.com/patelkenil26/chaiauth/actions/workflows/deploy.yml/badge.svg)](https://github.com/patelkenil26/chaiauth/actions/workflows/deploy.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
@@ -22,7 +22,7 @@ and React + Node SDKs to add "Login with ChaiAuth" to any app.
 
 <br />
 
-<img src="docs/images/home.png" alt="ChaiAuth landing page" width="100%" />
+<img src="docs/images/home.png" alt="ZenAuth landing page" width="100%" />
 
 </div>
 
@@ -36,7 +36,7 @@ and React + Node SDKs to add "Login with ChaiAuth" to any app.
 - [How sign-in works](#how-sign-in-works)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
-- [Add ChaiAuth to your app](#add-chaiauth-to-your-app)
+- [Add ZenAuth to your app](#add-zenauth-to-your-app)
 - [API reference](#api-reference)
 - [Security](#security)
 - [Project structure](#project-structure)
@@ -89,11 +89,11 @@ and React + Node SDKs to add "Login with ChaiAuth" to any app.
 flowchart LR
     subgraph Clients
         U[Browser]
-        A[Your app<br/>@chaiauth/react]
-        B[Your backend<br/>@chaiauth/node]
+        A[Your app<br/>@zenauth/react]
+        B[Your backend<br/>@zenauth/node]
     end
 
-    subgraph ChaiAuth
+    subgraph ZenAuth
         W[apps/web<br/>Next.js :3000]
         API[apps/api<br/>Express :8000<br/>REST · OIDC · tRPC]
         PG[(PostgreSQL<br/>Drizzle ORM)]
@@ -118,10 +118,10 @@ sequenceDiagram
     autonumber
     participant User
     participant App as Your app
-    participant Web as ChaiAuth web
-    participant API as ChaiAuth API
+    participant Web as ZenAuth web
+    participant API as ZenAuth API
 
-    User->>App: Click "Sign in with ChaiAuth"
+    User->>App: Click "Sign in with ZenAuth"
     App->>Web: /authorize (client_id, redirect_uri, state, PKCE challenge)
     Web->>API: Validate client and redirect URI
     User->>Web: Authenticate and approve scopes
@@ -220,22 +220,22 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 | `pnpm format` | Format with Prettier |
 | `pnpm db:generate` | Generate a migration from schema changes |
 | `pnpm db:migrate` | Apply migrations |
-| `pnpm --filter "@chaiauth/*" test` | Run the SDK tests |
+| `pnpm --filter "@zenauth/*" test` | Run the SDK tests |
 
-## Add ChaiAuth to your app
+## Add ZenAuth to your app
 
 First, create an application in the **Developer console** (`/developer`) to get a client ID and set the redirect URI.
 
 > The SDKs live in [`packages/react`](packages/react) and [`packages/node`](packages/node). They are not on the npm registry yet; a [release workflow](.github/workflows/publish-packages.yml) is ready for publishing.
 
-### React: [`@chaiauth/react`](packages/react/README.md)
+### React: [`@zenauth/react`](packages/react/README.md)
 
 ```tsx
-import { ChaiAuthProvider, SignIn, SignedIn, SignedOut, UserButton } from "@chaiauth/react";
+import { ZenAuthProvider, SignIn, SignedIn, SignedOut, UserButton } from "@zenauth/react";
 
 export default function App() {
   return (
-    <ChaiAuthProvider
+    <ZenAuthProvider
       clientId="YOUR_CLIENT_ID"
       redirectUri="http://localhost:5173/callback"
       issuer="http://localhost:8000"
@@ -246,24 +246,24 @@ export default function App() {
       <SignedIn>
         <UserButton />
       </SignedIn>
-    </ChaiAuthProvider>
+    </ZenAuthProvider>
   );
 }
 ```
 
-Also included: `<SignInForm />`, `<SignUpForm />`, `<ForgotPasswordForm />`, `<ResetPasswordForm />`, `<VerifyEmail />` and the `useChaiAuth()` hook.
+Also included: `<SignInForm />`, `<SignUpForm />`, `<ForgotPasswordForm />`, `<ResetPasswordForm />`, `<VerifyEmail />` and the `useZenAuth()` hook.
 
-### Node backend: [`@chaiauth/node`](packages/node/README.md)
+### Node backend: [`@zenauth/node`](packages/node/README.md)
 
 ```ts
-import { createChaiAuth, getBearerToken } from "@chaiauth/node";
+import { createZenAuth, getBearerToken } from "@zenauth/node";
 
-const chaiauth = createChaiAuth({
-  issuer: process.env.CHAIAUTH_ISSUER!,
-  clientId: process.env.CHAIAUTH_CLIENT_ID!,
+const zenauth = createZenAuth({
+  issuer: process.env.ZENAUTH_ISSUER!,
+  clientId: process.env.ZENAUTH_CLIENT_ID!,
 });
 
-const { userId } = await chaiauth.verifyToken(getBearerToken(req.headers.authorization));
+const { userId } = await zenauth.verifyToken(getBearerToken(req.headers.authorization));
 ```
 
 ### Any OpenID Connect library
@@ -272,12 +272,12 @@ Point it at the discovery URL, for example with Auth.js / NextAuth:
 
 ```ts
 {
-  id: "chaiauth",
-  name: "ChaiAuth",
+  id: "zenauth",
+  name: "ZenAuth",
   type: "oauth",
   wellKnown: "https://auth-api.kenilpatel.in/.well-known/openid-configuration",
-  clientId: process.env.CHAIAUTH_CLIENT_ID,
-  clientSecret: process.env.CHAIAUTH_CLIENT_SECRET,
+  clientId: process.env.ZENAUTH_CLIENT_ID,
+  clientSecret: process.env.ZENAUTH_CLIENT_SECRET,
   authorization: { params: { scope: "openid profile email" } },
   idToken: true,
   checks: ["pkce", "state"],
@@ -361,7 +361,7 @@ Found a vulnerability? Please report it privately to the maintainer instead of o
 ## Project structure
 
 ```text
-chaiauth/
+zenauth/
 ├── apps/
 │   ├── api/                  # Express API
 │   │   └── src/
@@ -373,8 +373,8 @@ chaiauth/
 │           ├── features/     # auth, dashboard, developer, docs, marketing
 │           └── shared/       # UI components, hooks, providers
 ├── packages/
-│   ├── react/                # @chaiauth/react SDK
-│   ├── node/                 # @chaiauth/node SDK
+│   ├── react/                # @zenauth/react SDK
+│   ├── node/                 # @zenauth/node SDK
 │   ├── database/             # Drizzle schema and migrations
 │   ├── trpc/                 # tRPC routers
 │   ├── services/             # Shared services

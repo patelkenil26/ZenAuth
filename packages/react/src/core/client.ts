@@ -25,7 +25,7 @@ export interface LoginContext {
   };
 }
 
-export interface ChaiAuthUser {
+export interface ZenAuthUser {
   sub: string;
   name?: string;
   email?: string;
@@ -38,7 +38,7 @@ export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 
 export interface AuthState {
   status: AuthStatus;
-  user: ChaiAuthUser | null;
+  user: ZenAuthUser | null;
   /** Message of the last failed sign-in (denied, expired, tampered redirect, ...). */
   error: string | null;
 }
@@ -49,12 +49,12 @@ export interface StorageLike {
   removeItem(key: string): void;
 }
 
-export interface ChaiAuthConfig {
-  /** Client ID of the application, from the ChaiAuth developer console. */
+export interface ZenAuthConfig {
+  /** Client ID of the application, from the ZenAuth developer console. */
   clientId: string;
   /** Must match the application's registered redirect URI exactly. */
   redirectUri: string;
-  /** Base URL of the ChaiAuth API (the OpenID issuer), e.g. `https://auth.example.com`. */
+  /** Base URL of the ZenAuth API (the OpenID issuer), e.g. `https://auth.example.com`. */
   issuer: string;
   /** Defaults to `openid profile email`. */
   scope?: string;
@@ -67,7 +67,7 @@ export interface ChaiAuthConfig {
   now?: () => number;
 }
 
-/** Everything ChaiAuth needs to resume an authorization request after the user has authenticated. */
+/** Everything ZenAuth needs to resume an authorization request after the user has authenticated. */
 export interface AuthContext {
   client_id: string;
   redirect_uri: string;
@@ -102,7 +102,7 @@ export type SignInResult =
   | { status: "complete"; returnTo?: string }
   | { status: "mfa_required"; mfaToken: string; context: AuthContext };
 
-/** Shape of ChaiAuth's JSON responses (success and error). */
+/** Shape of ZenAuth's JSON responses (success and error). */
 interface ApiBody {
   message?: string;
   code?: string;
@@ -111,13 +111,13 @@ interface ApiBody {
   data?: { code?: string; state?: string; redirect_uri?: string } | null;
 }
 
-export class ChaiAuthError extends Error {
+export class ZenAuthError extends Error {
   constructor(
     public readonly code: string,
     message: string,
   ) {
     super(message);
-    this.name = "ChaiAuthError";
+    this.name = "ZenAuthError";
   }
 }
 
@@ -172,8 +172,8 @@ export const createMemoryStorage = (): StorageLike => {
 const defaultStorage = (): StorageLike => {
   try {
     if (typeof sessionStorage !== "undefined") {
-      sessionStorage.setItem("__chaiauth_probe", "1");
-      sessionStorage.removeItem("__chaiauth_probe");
+      sessionStorage.setItem("__zenauth_probe", "1");
+      sessionStorage.removeItem("__zenauth_probe");
       return sessionStorage;
     }
   } catch {
@@ -184,13 +184,13 @@ const defaultStorage = (): StorageLike => {
 
 const decodeJwtPayload = (jwt: string): Record<string, unknown> => {
   const part = jwt.split(".")[1];
-  if (!part) throw new ChaiAuthError("invalid_id_token", "Malformed ID token");
+  if (!part) throw new ZenAuthError("invalid_id_token", "Malformed ID token");
   try {
     const binary = atob(part.replace(/-/g, "+").replace(/_/g, "/"));
     const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
     return JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>;
   } catch {
-    throw new ChaiAuthError("invalid_id_token", "Malformed ID token");
+    throw new ZenAuthError("invalid_id_token", "Malformed ID token");
   }
 };
 
@@ -199,10 +199,10 @@ const safeReturnTo = (value: string | undefined): string | undefined =>
   value && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\") ? value : undefined;
 
 /**
- * Framework-agnostic OpenID Connect client for ChaiAuth: Authorization Code flow with PKCE (S256),
+ * Framework-agnostic OpenID Connect client for ZenAuth: Authorization Code flow with PKCE (S256),
  * as a public client (no client secret is ever needed in the browser).
  */
-export class ChaiAuthClient {
+export class ZenAuthClient {
   private state: AuthState = SERVER_STATE;
   private readonly listeners = new Set<() => void>();
   private metadataPromise?: Promise<Metadata>;
@@ -216,10 +216,10 @@ export class ChaiAuthClient {
   private readonly now: () => number;
   private readonly issuer: string;
 
-  constructor(private readonly config: ChaiAuthConfig) {
-    if (!config.clientId) throw new Error("ChaiAuth: `clientId` is required");
-    if (!config.redirectUri) throw new Error("ChaiAuth: `redirectUri` is required");
-    if (!config.issuer) throw new Error("ChaiAuth: `issuer` is required");
+  constructor(private readonly config: ZenAuthConfig) {
+    if (!config.clientId) throw new Error("ZenAuth: `clientId` is required");
+    if (!config.redirectUri) throw new Error("ZenAuth: `redirectUri` is required");
+    if (!config.issuer) throw new Error("ZenAuth: `issuer` is required");
 
     this.issuer = config.issuer.replace(/\/+$/, "");
     this.scope = config.scope ?? DEFAULT_SCOPE;
@@ -286,11 +286,11 @@ export class ChaiAuthClient {
         if (!tokens) return; // refreshTokens already published "unauthenticated"
       }
 
-      let user: ChaiAuthUser;
+      let user: ZenAuthUser;
       try {
         user = await this.fetchUser(tokens.accessToken);
       } catch (err) {
-        if (!(err instanceof ChaiAuthError) || err.code !== "invalid_token") throw err;
+        if (!(err instanceof ZenAuthError) || err.code !== "invalid_token") throw err;
         // Access token rejected (e.g. server restart): one refresh, then give up
         const fresh = await this.refreshTokens();
         if (!fresh) return;
@@ -313,8 +313,8 @@ export class ChaiAuthClient {
 
   // ── Sign in ───────────────────────────────────────────────
   /**
-   * Sends the browser to ChaiAuth. Resolves right before navigation starts.
-   * Failures (e.g. ChaiAuth unreachable) are reported through `state.error` instead of throwing,
+   * Sends the browser to ZenAuth. Resolves right before navigation starts.
+   * Failures (e.g. ZenAuth unreachable) are reported through `state.error` instead of throwing,
    * so it is safe to call straight from a click handler.
    */
   async signIn(options: { returnTo?: string } = {}): Promise<void> {
@@ -358,9 +358,9 @@ export class ChaiAuthClient {
     };
   }
 
-  // ── Embedded sign-in (no redirect to ChaiAuth's page) ─────
+  // ── Embedded sign-in (no redirect to ZenAuth's page) ─────
   /**
-   * Signs in with email/username + password using the app's OWN form. Throws a `ChaiAuthError` with a
+   * Signs in with email/username + password using the app's OWN form. Throws a `ZenAuthError` with a
    * user-presentable message on failure. A `complete` result means signed in (browser-only mode) or
    * that the browser is already navigating to your server's redirect URI (backend mode).
    * `mfa_required` means the account has two-factor: collect a code and call `verifyMfa`.
@@ -394,7 +394,7 @@ export class ChaiAuthClient {
   }
 
   /**
-   * Creates an account. ChaiAuth emails a verification link; the user can sign in after confirming it.
+   * Creates an account. ZenAuth emails a verification link; the user can sign in after confirming it.
    * `captchaToken` is the Cloudflare Turnstile token (see `<SignUpForm turnstileSiteKey>`).
    */
   async signUp(input: { name: string; email: string; password: string; captchaToken?: string }): Promise<string> {
@@ -452,7 +452,7 @@ export class ChaiAuthClient {
   private async finish(body: ApiBody, backend: boolean): Promise<SignInResult> {
     const data = body.data;
     if (!data?.code || !data.redirect_uri) {
-      throw new ChaiAuthError("invalid_response", "The sign-in response had no authorization code.");
+      throw new ZenAuthError("invalid_response", "The sign-in response had no authorization code.");
     }
     const redirect = new URL(data.redirect_uri);
     redirect.searchParams.set("code", data.code);
@@ -465,7 +465,7 @@ export class ChaiAuthClient {
     return { status: "complete", returnTo: await this.handleRedirect(redirect.toString()) };
   }
 
-  /** POST JSON to a ChaiAuth endpoint; failures become a `ChaiAuthError` with the server's message. */
+  /** POST JSON to a ZenAuth endpoint; failures become a `ZenAuthError` with the server's message. */
   private async post(path: string, payload: Record<string, unknown>, opts: { allowMfa?: boolean } = {}): Promise<ApiBody> {
     let res: Response;
     try {
@@ -475,29 +475,29 @@ export class ChaiAuthClient {
         body: JSON.stringify(payload),
       });
     } catch {
-      throw new ChaiAuthError("network_error", "Could not reach the sign-in service. Check your connection and try again.");
+      throw new ZenAuthError("network_error", "Could not reach the sign-in service. Check your connection and try again.");
     }
 
     const body = (await res.json().catch(() => ({}))) as ApiBody;
     if (opts.allowMfa && res.status === 403 && body.mfa_required && body.mfa_token) return body;
-    if (!res.ok) throw new ChaiAuthError(body.code ?? "request_failed", body.message ?? `Request failed (${res.status}).`);
+    if (!res.ok) throw new ZenAuthError(body.code ?? "request_failed", body.message ?? `Request failed (${res.status}).`);
     return body;
   }
 
-  /** Completes the redirect back from ChaiAuth. Returns the `returnTo` path, if any. */
+  /** Completes the redirect back from ZenAuth. Returns the `returnTo` path, if any. */
   async handleRedirect(url: string): Promise<string | undefined> {
     const params = new URL(url).searchParams;
     const pending = this.readPending();
     this.clearPending(); // single use, whatever happens next
 
-    if (!pending) throw new ChaiAuthError("no_pending_login", "No sign-in is in progress. Please try again.");
+    if (!pending) throw new ZenAuthError("no_pending_login", "No sign-in is in progress. Please try again.");
     if (params.get("state") !== pending.state) {
-      throw new ChaiAuthError("state_mismatch", "The sign-in response did not match your request. Please try again.");
+      throw new ZenAuthError("state_mismatch", "The sign-in response did not match your request. Please try again.");
     }
 
     const error = params.get("error");
     if (error) {
-      throw new ChaiAuthError(
+      throw new ZenAuthError(
         error,
         params.get("error_description") ??
           (error === "access_denied" ? "Sign-in was cancelled." : "Sign-in failed. Please try again."),
@@ -505,7 +505,7 @@ export class ChaiAuthClient {
     }
 
     const code = params.get("code");
-    if (!code) throw new ChaiAuthError("invalid_response", "The sign-in response had no authorization code.");
+    if (!code) throw new ZenAuthError("invalid_response", "The sign-in response had no authorization code.");
 
     const tokens = await this.requestTokens({
       grant_type: "authorization_code",
@@ -516,7 +516,7 @@ export class ChaiAuthClient {
     if (tokens.idToken) await this.verifyIdToken(tokens.idToken, pending.nonce);
 
     const loginContext = tokens.idToken ? (decodeJwtPayload(tokens.idToken).login_context as LoginContext | undefined) : undefined;
-    const user: ChaiAuthUser = {
+    const user: ZenAuthUser = {
       ...(await this.fetchUser(tokens.accessToken)),
       ...(loginContext && { login_context: loginContext }),
     };
@@ -561,7 +561,7 @@ export class ChaiAuthClient {
       this.saveTokens(merged);
       return merged;
     } catch (err) {
-      if (err instanceof ChaiAuthError && TERMINAL_TOKEN_ERRORS.has(err.code)) {
+      if (err instanceof ZenAuthError && TERMINAL_TOKEN_ERRORS.has(err.code)) {
         this.clearSession();
         this.setState({ status: "unauthenticated", user: null, error: "Your session has expired. Please sign in again." });
         return null;
@@ -580,13 +580,13 @@ export class ChaiAuthClient {
 
     const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok) {
-      throw new ChaiAuthError(
+      throw new ZenAuthError(
         typeof body.error === "string" ? body.error : "token_error",
         String(body.error_description ?? body.message ?? `Token request failed (${res.status})`),
       );
     }
     if (typeof body.access_token !== "string") {
-      throw new ChaiAuthError("invalid_response", "The token response had no access token.");
+      throw new ZenAuthError("invalid_response", "The token response had no access token.");
     }
 
     const expiresIn = typeof body.expires_in === "number" ? body.expires_in : 3600;
@@ -609,29 +609,29 @@ export class ChaiAuthClient {
 
     const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
     if (!aud.includes(this.config.clientId)) {
-      throw new ChaiAuthError("invalid_id_token", "The ID token was issued for a different application.");
+      throw new ZenAuthError("invalid_id_token", "The ID token was issued for a different application.");
     }
     if (metadata.issuer && claims.iss !== metadata.issuer) {
-      throw new ChaiAuthError("invalid_id_token", "The ID token came from an unexpected issuer.");
+      throw new ZenAuthError("invalid_id_token", "The ID token came from an unexpected issuer.");
     }
     if (claims.nonce !== expectedNonce) {
-      throw new ChaiAuthError("invalid_id_token", "The ID token nonce did not match. Please try again.");
+      throw new ZenAuthError("invalid_id_token", "The ID token nonce did not match. Please try again.");
     }
     if (typeof claims.exp === "number" && claims.exp * 1000 <= this.now()) {
-      throw new ChaiAuthError("invalid_id_token", "The ID token has expired.");
+      throw new ZenAuthError("invalid_id_token", "The ID token has expired.");
     }
   }
 
-  private async fetchUser(accessToken: string): Promise<ChaiAuthUser> {
+  private async fetchUser(accessToken: string): Promise<ZenAuthUser> {
     const metadata = await this.getMetadata();
     const res = await this.fetchFn(metadata.userinfo_endpoint, {
       headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" },
     });
-    if (res.status === 401) throw new ChaiAuthError("invalid_token", "The access token was rejected.");
+    if (res.status === 401) throw new ZenAuthError("invalid_token", "The access token was rejected.");
 
     const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok || typeof body.sub !== "string") {
-      throw new ChaiAuthError("userinfo_error", `Could not load the user profile (${res.status}).`);
+      throw new ZenAuthError("userinfo_error", `Could not load the user profile (${res.status}).`);
     }
     return {
       sub: body.sub,
@@ -642,7 +642,7 @@ export class ChaiAuthClient {
   }
 
   // ── Sign out ──────────────────────────────────────────────
-  /** Ends the local session and revokes the refresh token at ChaiAuth (best effort). */
+  /** Ends the local session and revokes the refresh token at ZenAuth (best effort). */
   async signOut(): Promise<void> {
     const tokens = this.readTokens();
     this.clearSession();
@@ -675,17 +675,17 @@ export class ChaiAuthClient {
     const res = await this.fetchFn(`${this.issuer}/.well-known/openid-configuration`, {
       headers: { Accept: "application/json" },
     });
-    if (!res.ok) throw new ChaiAuthError("discovery_failed", `Could not reach ChaiAuth at ${this.issuer} (${res.status}).`);
+    if (!res.ok) throw new ZenAuthError("discovery_failed", `Could not reach ZenAuth at ${this.issuer} (${res.status}).`);
 
     const m = (await res.json()) as Partial<Metadata>;
     if (!m.authorization_endpoint || !m.token_endpoint || !m.userinfo_endpoint) {
-      throw new ChaiAuthError("discovery_failed", "ChaiAuth returned an incomplete discovery document.");
+      throw new ZenAuthError("discovery_failed", "ZenAuth returned an incomplete discovery document.");
     }
     return m as Metadata;
   }
 
   // ── Storage ───────────────────────────────────────────────
-  private key = (name: string) => `chaiauth:${this.config.clientId}:${name}`;
+  private key = (name: string) => `zenauth:${this.config.clientId}:${name}`;
 
   private readJson<T>(name: string): T | null {
     try {
@@ -705,8 +705,8 @@ export class ChaiAuthClient {
     this.storage.setItem(this.key("tokens"), JSON.stringify(tokens));
   }
 
-  private readCachedUser(): ChaiAuthUser | null {
-    const u = this.readJson<ChaiAuthUser>("user");
+  private readCachedUser(): ZenAuthUser | null {
+    const u = this.readJson<ZenAuthUser>("user");
     return u && typeof u.sub === "string" ? u : null;
   }
 

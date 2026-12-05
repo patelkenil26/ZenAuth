@@ -1,22 +1,22 @@
 import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import {
-  ChaiAuthClient,
+  ZenAuthClient,
   type AuthState,
-  type ChaiAuthConfig,
-  type ChaiAuthUser,
+  type ZenAuthConfig,
+  type ZenAuthUser,
   type EmbeddedSignInOptions,
   type PasswordCredentials,
   type SignInResult,
   type AuthContext,
 } from "../core/client";
 
-export interface ChaiAuthContextValue extends AuthState {
+export interface ZenAuthContextValue extends AuthState {
   isLoading: boolean;
   isAuthenticated: boolean;
-  user: ChaiAuthUser | null;
-  /** Redirects to ChaiAuth. Pass `returnTo` (a path on your site) to land there afterwards. */
+  user: ZenAuthUser | null;
+  /** Redirects to ZenAuth. Pass `returnTo` (a path on your site) to land there afterwards. */
   signIn: (options?: { returnTo?: string }) => Promise<void>;
-  /** Email/username + password sign-in with your own form. Throws a ChaiAuthError on failure. */
+  /** Email/username + password sign-in with your own form. Throws a ZenAuthError on failure. */
   signInWithPassword: (credentials: PasswordCredentials, options?: EmbeddedSignInOptions) => Promise<SignInResult>;
   /** Passwordless step 1: emails a 6-digit sign-in code. */
   sendEmailCode: (email: string) => Promise<void>;
@@ -33,7 +33,7 @@ export interface ChaiAuthContextValue extends AuthState {
   resetPassword: (input: { token: string; password: string }) => Promise<string>;
   /** Confirms an email address with the token from the verification link. */
   verifyEmail: (token: string) => Promise<string>;
-  /** Creates an account; ChaiAuth emails a verification link. Returns the confirmation message. */
+  /** Creates an account; ZenAuth emails a verification link. Returns the confirmation message. */
   signUp: (input: { name: string; email: string; password: string; captchaToken?: string }) => Promise<string>;
   /** Social sign-in, e.g. "google". Leaves the page and comes back signed in. */
   signInWithProvider: (provider: string, options?: EmbeddedSignInOptions) => Promise<void>;
@@ -42,19 +42,19 @@ export interface ChaiAuthContextValue extends AuthState {
   getAccessToken: () => Promise<string | null>;
 }
 
-const ChaiAuthContext = createContext<ChaiAuthContextValue | null>(null);
+const ZenAuthContext = createContext<ZenAuthContextValue | null>(null);
 
-export interface ChaiAuthProviderProps extends Omit<ChaiAuthConfig, "fetch" | "navigate" | "now"> {
+export interface ZenAuthProviderProps extends Omit<ZenAuthConfig, "fetch" | "navigate" | "now"> {
   children: ReactNode;
 }
 
 /** Query params added by the sign-in redirect. They are removed once handled. */
 const REDIRECT_PARAMS = ["code", "state", "error", "error_description", "iss"];
 
-export function ChaiAuthProvider({ children, clientId, redirectUri, issuer, scope, storage }: ChaiAuthProviderProps) {
+export function ZenAuthProvider({ children, clientId, redirectUri, issuer, scope, storage }: ZenAuthProviderProps) {
   // One client per configuration. `storage` is intentionally not a dependency: pass a stable object.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const client = useMemo(() => new ChaiAuthClient({ clientId, redirectUri, issuer, scope, storage }), [clientId, redirectUri, issuer, scope]);
+  const client = useMemo(() => new ZenAuthClient({ clientId, redirectUri, issuer, scope, storage }), [clientId, redirectUri, issuer, scope]);
 
   const state = useSyncExternalStore(client.subscribe, client.getState, client.getServerState);
 
@@ -74,7 +74,7 @@ export function ChaiAuthProvider({ children, clientId, redirectUri, issuer, scop
     };
   }, [client]);
 
-  const value = useMemo<ChaiAuthContextValue>(
+  const value = useMemo<ZenAuthContextValue>(
     () => ({
       ...state,
       isLoading: state.status === "loading",
@@ -95,11 +95,11 @@ export function ChaiAuthProvider({ children, clientId, redirectUri, issuer, scop
     [client, state],
   );
 
-  return <ChaiAuthContext.Provider value={value}>{children}</ChaiAuthContext.Provider>;
+  return <ZenAuthContext.Provider value={value}>{children}</ZenAuthContext.Provider>;
 }
 
-export function useChaiAuth(): ChaiAuthContextValue {
-  const ctx = useContext(ChaiAuthContext);
-  if (!ctx) throw new Error("useChaiAuth must be used inside <ChaiAuthProvider>");
+export function useZenAuth(): ZenAuthContextValue {
+  const ctx = useContext(ZenAuthContext);
+  if (!ctx) throw new Error("useZenAuth must be used inside <ZenAuthProvider>");
   return ctx;
 }

@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, errors as joseErrors, jwtVerify, type JWTVerifyGetKey } from "jose";
 
-export interface ChaiAuthVerifierOptions {
-  /** Base URL of the ChaiAuth API, e.g. `https://api.chaiauth.example.com`. Must match the token `iss`. */
+export interface ZenAuthVerifierOptions {
+  /** Base URL of the ZenAuth API, e.g. `https://api.zenauth.example.com`. Must match the token `iss`. */
   issuer: string;
   /**
    * Your application's client ID. When set, tokens issued to any other application are rejected.
@@ -15,7 +15,7 @@ export interface ChaiAuthVerifierOptions {
 }
 
 export interface VerifiedToken {
-  /** ChaiAuth user id. Stable: use it as the foreign key to your own user row. */
+  /** ZenAuth user id. Stable: use it as the foreign key to your own user row. */
   userId: string;
   /** Client ID the token was issued to. */
   clientId: string;
@@ -43,11 +43,11 @@ export type TokenErrorCode =
   | "wrong_client"
   | "userinfo_failed";
 
-export class ChaiAuthTokenError extends Error {
+export class ZenAuthTokenError extends Error {
   readonly code: TokenErrorCode;
   constructor(code: TokenErrorCode, message: string, options?: { cause?: unknown }) {
     super(message, options);
-    this.name = "ChaiAuthTokenError";
+    this.name = "ZenAuthTokenError";
     this.code = code;
   }
 }
@@ -66,23 +66,23 @@ export function getBearerToken(authorizationHeader: string | null | undefined): 
 
 /**
  * Creates a reusable verifier. Create it ONCE at startup: it caches the issuer's public keys
- * (and refreshes them automatically when ChaiAuth rotates its signing key).
+ * (and refreshes them automatically when ZenAuth rotates its signing key).
  *
  * ```ts
- * const chaiauth = createChaiAuth({ issuer: process.env.CHAIAUTH_ISSUER!, clientId: process.env.CHAIAUTH_CLIENT_ID! });
- * const { userId } = await chaiauth.verifyToken(getBearerToken(req.headers.authorization));
+ * const zenauth = createZenAuth({ issuer: process.env.ZENAUTH_ISSUER!, clientId: process.env.ZENAUTH_CLIENT_ID! });
+ * const { userId } = await zenauth.verifyToken(getBearerToken(req.headers.authorization));
  * ```
  */
-export function createChaiAuth(options: ChaiAuthVerifierOptions) {
+export function createZenAuth(options: ZenAuthVerifierOptions) {
   const issuer = stripTrailingSlash(options.issuer);
   const keys = options.keys ?? createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
 
   /**
    * Verifies signature (RS256 only), issuer and expiry, and that the token was issued to your app.
-   * Throws {@link ChaiAuthTokenError} on any failure. Never trusts an unverified token.
+   * Throws {@link ZenAuthTokenError} on any failure. Never trusts an unverified token.
    */
   async function verifyToken(token: string | null | undefined): Promise<VerifiedToken> {
-    if (!token) throw new ChaiAuthTokenError("missing_token", "No access token provided");
+    if (!token) throw new ZenAuthTokenError("missing_token", "No access token provided");
 
     let claims: Record<string, unknown>;
     try {
@@ -94,9 +94,9 @@ export function createChaiAuth(options: ChaiAuthVerifierOptions) {
       claims = payload as Record<string, unknown>;
     } catch (err) {
       if (err instanceof joseErrors.JWTExpired) {
-        throw new ChaiAuthTokenError("token_expired", "Access token has expired", { cause: err });
+        throw new ZenAuthTokenError("token_expired", "Access token has expired", { cause: err });
       }
-      throw new ChaiAuthTokenError("invalid_token", "Access token is invalid", { cause: err });
+      throw new ZenAuthTokenError("invalid_token", "Access token is invalid", { cause: err });
     }
 
     const sub = typeof claims.sub === "string" ? claims.sub : "";
@@ -106,10 +106,10 @@ export function createChaiAuth(options: ChaiAuthVerifierOptions) {
       typeof claims.client_id === "string" ? claims.client_id : typeof aud === "string" ? aud : "";
 
     if (!sub || !tokenClient) {
-      throw new ChaiAuthTokenError("invalid_token", "Token is missing required claims");
+      throw new ZenAuthTokenError("invalid_token", "Token is missing required claims");
     }
     if (options.clientId && tokenClient !== options.clientId) {
-      throw new ChaiAuthTokenError("wrong_client", "Token was not issued to this application");
+      throw new ZenAuthTokenError("wrong_client", "Token was not issued to this application");
     }
 
     return {
@@ -122,7 +122,7 @@ export function createChaiAuth(options: ChaiAuthVerifierOptions) {
   }
 
   /**
-   * Fetches the user's profile (name, email, email_verified) from ChaiAuth.
+   * Fetches the user's profile (name, email, email_verified) from ZenAuth.
    * Access tokens only carry the user id, so call this once when you first create your local user row.
    */
   async function getUserInfo(accessToken: string): Promise<UserInfo> {
@@ -131,10 +131,10 @@ export function createChaiAuth(options: ChaiAuthVerifierOptions) {
     try {
       res = await fetch(`${issuer}/o/userinfo`, { headers: { authorization: `Bearer ${accessToken}` } });
     } catch (err) {
-      throw new ChaiAuthTokenError("userinfo_failed", "Could not reach ChaiAuth", { cause: err });
+      throw new ZenAuthTokenError("userinfo_failed", "Could not reach ZenAuth", { cause: err });
     }
     if (!res.ok) {
-      throw new ChaiAuthTokenError("userinfo_failed", `ChaiAuth userinfo returned ${res.status}`);
+      throw new ZenAuthTokenError("userinfo_failed", `ZenAuth userinfo returned ${res.status}`);
     }
     return (await res.json()) as UserInfo;
   }
@@ -142,4 +142,4 @@ export function createChaiAuth(options: ChaiAuthVerifierOptions) {
   return { verifyToken, getUserInfo, issuer };
 }
 
-export type ChaiAuth = ReturnType<typeof createChaiAuth>;
+export type ZenAuth = ReturnType<typeof createZenAuth>;

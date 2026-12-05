@@ -155,7 +155,7 @@ export const GENERAL_ERRORS: OAuthErrorRow[] = [
     endpoint: "GET /o/authorize",
     message: "Client not found",
     cause: "client_id is unknown.",
-    fix: "Check the Client ID and that you are calling the right ChaiAuth environment.",
+    fix: "Check the Client ID and that you are calling the right ZenAuth environment.",
   },
   {
     error: "VALIDATION_ERROR",
@@ -169,7 +169,7 @@ export const GENERAL_ERRORS: OAuthErrorRow[] = [
     error: "FORBIDDEN",
     status: 403,
     endpoint: "Embedded sign-in endpoints (POST /o/*)",
-    message: "This origin is not allowed to sign in to this application. Set the app's Application URL to this site in the ChaiAuth developer console.",
+    message: "This origin is not allowed to sign in to this application. Set the app's Application URL to this site in the ZenAuth developer console.",
     cause: "A browser on a different origin than the app's Application URL called an embedded endpoint.",
     fix: "Set Application URL in the developer console to the exact origin that hosts your form, for example https://yourapp.com.",
   },
@@ -280,7 +280,7 @@ export const FAQ: { group: string; items: FaqItem[] }[] = [
       },
       {
         q: "My access token expired. What now?",
-        a: "Access tokens last 1 hour. Call POST /o/token with grant_type=refresh_token, your client_id and the refresh_token (plus client_secret for confidential clients), then use the new access token. The @chaiauth/react SDK does this automatically.",
+        a: "Access tokens last 1 hour. Call POST /o/token with grant_type=refresh_token, your client_id and the refresh_token (plus client_secret for confidential clients), then use the new access token. The @zenauth/react SDK does this automatically.",
       },
       {
         q: "Refreshing worked once, then failed with invalid_grant.",

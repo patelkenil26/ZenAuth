@@ -9,7 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { usersTable } from "./user";
 
-/** A third-party application registered by a developer ("Login with ChaiAuth"). */
+/** A third-party application registered by a developer ("Login with ZenAuth"). */
 export const clientsTable = pgTable(
   "clients",
   {

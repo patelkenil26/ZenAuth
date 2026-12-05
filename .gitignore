@@ -37,7 +37,7 @@ yarn-error.log*
 .DS_Store
 *.pem
 
-# ChaiAuth signing keys (generate with scripts/generate-keys.sh)
+# ZenAuth signing keys (generate with scripts/generate-keys.sh)
 cert/
 
 # Production env (lives on the server only)

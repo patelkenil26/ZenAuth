@@ -1,5 +1,5 @@
 # =========================================================================
-# Production image for the ChaiAuth API (apps/api, Express + tRPC + OIDC)
+# Production image for the ZenAuth API (apps/api, Express + tRPC + OIDC)
 # =========================================================================
 FROM node:20-alpine
 

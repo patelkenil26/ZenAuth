@@ -29,7 +29,7 @@ export default function TermsAndConditionsPage() {
             <section>
               <h2 className="text-2xl font-semibold text-foreground mb-4">1. Acceptance of Terms</h2>
               <p className="mb-4">
-                By accessing and using ChaiAuth ("the Service"), you agree to be bound by these Terms and Conditions. If you do not agree to these terms, please do not use the Service. We reserve the right to update and change these Terms at any time without notice.
+                By accessing and using ZenAuth ("the Service"), you agree to be bound by these Terms and Conditions. If you do not agree to these terms, please do not use the Service. We reserve the right to update and change these Terms at any time without notice.
               </p>
             </section>
 
@@ -43,14 +43,14 @@ export default function TermsAndConditionsPage() {
             <section>
               <h2 className="text-2xl font-semibold text-foreground mb-4">3. Developer Portal and API Usage</h2>
               <p className="mb-4">
-                Users may access the Developer Portal to register OAuth clients and integrate ChaiAuth authentication into their own applications. You agree to use the API responsibly. We reserve the right to suspend or delete OAuth clients that are used for malicious purposes, spam, or that attempt to compromise the security of the service.
+                Users may access the Developer Portal to register OAuth clients and integrate ZenAuth authentication into their own applications. You agree to use the API responsibly. We reserve the right to suspend or delete OAuth clients that are used for malicious purposes, spam, or that attempt to compromise the security of the service.
               </p>
             </section>
 
             <section>
               <h2 className="text-2xl font-semibold text-foreground mb-4">4. Intellectual Property</h2>
               <p className="mb-4">
-                All content, features, and functionality of the Service are owned by ChaiAuth and are protected by international copyright, trademark, patent, trade secret, and other intellectual property or proprietary rights laws.
+                All content, features, and functionality of the Service are owned by ZenAuth and are protected by international copyright, trademark, patent, trade secret, and other intellectual property or proprietary rights laws.
               </p>
             </section>
 

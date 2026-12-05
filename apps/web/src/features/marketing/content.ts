@@ -51,7 +51,7 @@ export const features: Feature[] = [
   { icon: Share2, title: "Social login", description: "Sign in with Google and GitHub. Failures bring users back to a clear error, never a broken page." },
   { icon: Smartphone, title: "Multi-factor auth", description: "TOTP authenticator apps as a second factor, enforced at login." },
   { icon: Fingerprint, title: "Passkeys (WebAuthn)", description: "Passwordless sign-in with Touch ID, Windows Hello or a hardware key. Biometrics never leave the device." },
-  { icon: KeyRound, title: "OpenID Connect provider", description: "Use ChaiAuth as the identity provider for your apps with Authorization Code + PKCE and standard discovery." },
+  { icon: KeyRound, title: "OpenID Connect provider", description: "Use ZenAuth as the identity provider for your apps with Authorization Code + PKCE and standard discovery." },
   { icon: Code2, title: "Developer console", description: "Register applications, manage callback URLs, and rotate client secrets from one place." },
   { icon: MonitorSmartphone, title: "Sessions & devices", description: "See every active session with device and IP details, and revoke any of them instantly." },
   { icon: Activity, title: "Security activity", description: "A timeline of sign-ins and sensitive changes so you notice anything unusual." },
@@ -78,9 +78,9 @@ export const securityPillars: Feature[] = [
 ];
 
 export const faqs = [
-  { q: "Is ChaiAuth a replacement for NextAuth / Auth.js?", a: "ChaiAuth is an identity provider. You can plug it into NextAuth (or any OIDC library) as a provider, or later use our SDK directly." },
+  { q: "Is ZenAuth a replacement for NextAuth / Auth.js?", a: "ZenAuth is an identity provider. You can plug it into NextAuth (or any OIDC library) as a provider, or later use our SDK directly." },
   { q: "Which login methods are supported today?", a: "Email + password, magic links, Google, GitHub, TOTP-based MFA and passkeys." },
   { q: "Can I self-host it?", a: "The project is a monorepo (API + web) backed by PostgreSQL and Redis, so you can run it on your own infrastructure." },
-  { q: "Is there an SDK?", a: "Yes: @chaiauth/react gives you <SignIn />, <UserButton /> and hooks, built on standard OIDC with PKCE. Any other stack can use plain OpenID Connect." },
+  { q: "Is there an SDK?", a: "Yes: @zenauth/react gives you <SignIn />, <UserButton /> and hooks, built on standard OIDC with PKCE. Any other stack can use plain OpenID Connect." },
   { q: "How do I get client credentials?", a: "Create an account, open the Developer console, and register an application to get a client ID and secret." },
 ];

@@ -1,6 +1,6 @@
 export type AuthMethod = "password" | "google" | "github" | "passkey" | "magic";
 
-const KEY = "chaiauth:last-method";
+const KEY = "zenauth:last-method";
 
 export function getLastMethod(): AuthMethod | null {
   try {

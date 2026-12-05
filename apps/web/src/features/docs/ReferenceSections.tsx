@@ -4,7 +4,7 @@ import { FAQ, RATE_LIMITS, type OAuthErrorRow } from "./referenceData";
 function statusStyle(status: number) {
   if (status >= 500) return "bg-destructive/15 text-destructive ring-destructive/25";
   if (status === 429) return "bg-amber-500/15 text-amber-500 ring-amber-500/25";
-  return "bg-primary/15 text-[var(--chai-soft)] ring-primary/30";
+  return "bg-primary/15 text-[var(--zen-soft)] ring-primary/30";
 }
 
 /** One card per error, with the exact message, why it happens and how to fix it. */
@@ -14,7 +14,7 @@ export function ErrorList({ rows }: { rows: OAuthErrorRow[] }) {
       {rows.map((r) => (
         <article key={`${r.error}-${r.endpoint}-${r.message}`} className="p-5">
           <div className="flex flex-wrap items-center gap-2">
-            <code className="ca-mono rounded-md bg-primary/12 px-2 py-1 text-xs font-semibold text-[var(--chai-soft)]">{r.error}</code>
+            <code className="ca-mono rounded-md bg-primary/12 px-2 py-1 text-xs font-semibold text-[var(--zen-soft)]">{r.error}</code>
             <span className={`ca-mono rounded-md px-2 py-0.5 text-[0.7rem] font-bold ring-1 ${statusStyle(r.status)}`}>{r.status}</span>
             <span className="ca-mono text-xs text-muted-foreground">{r.endpoint}</span>
           </div>

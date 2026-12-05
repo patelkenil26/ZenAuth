@@ -1,3 +1,4 @@
+import "@/features/marketing/marketing.css";
 import { MarketingNavbar } from "@/features/marketing/components/MarketingNavbar";
 import { MarketingFooter } from "@/features/marketing/components/MarketingFooter";
 

@@ -1,0 +1,66 @@
+/* Marketing pages only. Colours come from the tokens in app/globals.css. */
+.mk-wrap { max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 640px) { .mk-wrap { padding-inline: 2rem; } }
+.mk-section { padding-block: 4rem; }
+@media (min-width: 1024px) { .mk-section { padding-block: 6.5rem; } }
+.mk-band { background: var(--surface-soft); border-block: 1px solid var(--border); }
+.mk-h1 { font-size: clamp(2.35rem, 5.4vw, 4rem); line-height: 1.06; font-weight: 700; letter-spacing: -0.035em; }
+.mk-h2 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); line-height: 1.14; font-weight: 700; letter-spacing: -0.03em; }
+.mk-lead { color: var(--text-soft); font-size: 1.0625rem; line-height: 1.7; }
+
+.mk-card {
+  position: relative; border: 1px solid var(--border); border-radius: 1.5rem; background: var(--card);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--shadow-color) 40%, transparent), 0 28px 60px -44px var(--shadow-color);
+}
+.mk-lift { transition: transform .3s cubic-bezier(.2,.7,.2,1), border-color .3s; }
+.mk-lift:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); }
+
+/* Stage a UI fragment sits on: warm dotted paper */
+.mk-stage {
+  border: 1px solid var(--border); border-radius: 1.5rem; padding: 1.5rem; display: grid; place-items: center;
+  background:
+    radial-gradient(color-mix(in oklab, var(--foreground) 11%, transparent) 1px, transparent 1.4px) 0 0 / 18px 18px,
+    var(--surface-soft);
+}
+.mk-band .mk-stage { background-color: var(--background); }
+@media (min-width: 640px) { .mk-stage { padding: 2.5rem; } }
+.mk-ui {
+  width: 100%; max-width: 23rem; border: 1px solid var(--border); border-radius: 1.15rem; background: var(--surface-raised);
+  box-shadow: 0 30px 60px -36px var(--shadow-color); font-size: .875rem; text-align: left;
+}
+.mk-row { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border-top: 1px solid var(--border); }
+.mk-chip {
+  display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--border); border-radius: 9999px;
+  background: var(--card); padding: .45rem .85rem; font-size: .8125rem; font-weight: 500; color: var(--text-soft);
+}
+.mk-icon {
+  display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: .85rem;
+  color: var(--primary); background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+/* Dark closing band: same in both themes */
+.mk-cta {
+  border-radius: 2rem; overflow: hidden; color: oklch(0.955 0.006 70); border: 1px solid oklch(1 0 0 / .1);
+  background: radial-gradient(40rem 22rem at 85% -20%, oklch(0.62 0.19 45 / .38), transparent 65%), oklch(0.19 0.014 50);
+}
+.mk-cta h2 { color: inherit; }
+.mk-cta .ca-btn-ghost { color: oklch(0.955 0.006 70); border-color: oklch(1 0 0 / .22); background: oklch(1 0 0 / .06); }
+.mk-cta .ca-btn-ghost:hover { background: oklch(1 0 0 / .14); }
+
+/* Flow line with a travelling pulse */
+.mk-flow { position: relative; }
+@media (min-width: 1024px) {
+  .mk-flow::before { content: ""; position: absolute; left: 2rem; right: 2rem; top: 1.375rem; height: 1px; background: var(--border); }
+  .mk-flow::after {
+    content: ""; position: absolute; top: calc(1.375rem - 1px); left: 2rem; width: 4rem; height: 3px; border-radius: 9999px;
+    background: var(--primary); animation: mk-travel 3.6s ease-in-out infinite;
+  }
+}
+@keyframes mk-travel { 0% { left: 2rem; opacity: 0; } 15%, 85% { opacity: 1; } 100% { left: calc(100% - 6rem); opacity: 0; } }
+
+.dark .mk-card { box-shadow: inset 0 1px 0 oklch(1 0 0 / .05); }
+.dark .mk-ui { box-shadow: inset 0 1px 0 oklch(1 0 0 / .06); }
+@media (prefers-reduced-motion: reduce) {
+  .mk-lift, .mk-lift:hover { transition: none; transform: none; }
+  .mk-flow::after { display: none; }
+}

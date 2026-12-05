@@ -10,9 +10,9 @@ export function ContactForm() {
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const subject = encodeURIComponent(`ChaiAuth enquiry from ${name}`);
+    const subject = encodeURIComponent(`ZenAuth enquiry from ${name}`);
     const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
-    window.location.href = `mailto:hello@chaiauth.com?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:hello@zenauth.kenilpatel.in?subject=${subject}&body=${body}`;
   }
 
   return (

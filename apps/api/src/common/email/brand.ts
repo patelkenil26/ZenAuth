@@ -2,8 +2,8 @@ import { config } from "../config/env.config";
 
 /**
  * Whose name an email goes out under. Emails triggered from an app's own forms (embedded sign-up,
- * password reset, ...) are sent as that app, so its users never see "ChaiAuth". Emails triggered on
- * ChaiAuth's own site keep the ChaiAuth brand.
+ * password reset, ...) are sent as that app, so its users never see "ZenAuth". Emails triggered on
+ * ZenAuth's own site keep the ZenAuth brand.
  */
 export interface EmailBrand {
   name: string;
@@ -15,25 +15,25 @@ export interface EmailBrand {
   color: string | null;
   /** "From" display name. */
   fromName: string;
-  /** True for a registered app, false for ChaiAuth itself. */
+  /** True for a registered app, false for ZenAuth itself. */
   isApp: boolean;
 }
 
 const stripSlash = (url: string) => url.replace(/\/+$/, "");
 
-export const chaiAuthBrand = (): EmailBrand => ({
-  name: "ChaiAuth",
+export const zenAuthBrand = (): EmailBrand => ({
+  name: "ZenAuth",
   url: stripSlash(config.app.frontendUrl),
-  logoUrl: `${stripSlash(config.app.frontendUrl)}/logo/chaiauth-app-icon-512.png`,
+  logoUrl: `${stripSlash(config.app.frontendUrl)}/logo/zenauth-app-icon-512.png`,
   color: null,
-  fromName: "ChaiAuth",
+  fromName: "ZenAuth",
   isApp: false,
 });
 
 /** Display names go into a "From" header: no characters that could break or inject into it. */
 export const safeFromName = (value: string): string => value.replace(/[<>"\r\n,;:@]/g, "").trim().slice(0, 80);
 
-/** The "From" header: the app's display name on ChaiAuth's verified sending address. */
+/** The "From" header: the app's display name on ZenAuth's verified sending address. */
 export const formatFrom = (defaultFrom: string, fromName?: string): string => {
   const name = fromName ? safeFromName(fromName) : "";
   if (!name) return defaultFrom;

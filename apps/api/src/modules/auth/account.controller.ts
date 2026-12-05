@@ -34,6 +34,6 @@ export const requestDataExport = async (req: BodyRequest<DataExportRequestInput>
 
 export const downloadExportedData = async (req: Request<TokenParams>, res: Response) => {
   const data = await accountService.downloadExportedData(req.params.token);
-  res.setHeader("Content-Disposition", "attachment; filename=chaiauth_data.json");
+  res.setHeader("Content-Disposition", "attachment; filename=zenauth_data.json");
   res.json(data);
 };

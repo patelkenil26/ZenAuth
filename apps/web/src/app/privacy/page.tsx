@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
             <section>
               <h2 className="text-2xl font-semibold text-foreground mb-4">2. Use of information</h2>
               <p className="mb-4">
-                We use the information we collect strictly to operate the ChaiAuth service. Specifically, to:
+                We use the information we collect strictly to operate the ZenAuth service. Specifically, to:
               </p>
               <ul className="list-disc pl-6 space-y-2">
                 <li>Provide authentication and authorization services for your account.</li>
@@ -66,7 +66,7 @@ export default function PrivacyPolicyPage() {
             <section>
               <h2 className="text-2xl font-semibold text-foreground mb-4">5. Contact Us</h2>
               <p className="mb-4">
-                If you have any questions about this Privacy Policy, please contact us at: <a href="mailto:privacy@chaiauth.com" className="text-primary hover:underline">privacy@chaiauth.com</a>.
+                If you have any questions about this Privacy Policy, please contact us at: <a href="mailto:privacy@zenauth.kenilpatel.in" className="text-primary hover:underline">privacy@zenauth.kenilpatel.in</a>.
               </p>
             </section>
           </div>

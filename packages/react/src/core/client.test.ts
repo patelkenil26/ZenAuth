@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { ChaiAuthClient, createMemoryStorage } from "./client";
+import { ZenAuthClient, createMemoryStorage } from "./client";
 import { createCodeChallenge, randomString } from "./pkce";
 
 const ISSUER = "https://auth.test";
@@ -21,7 +21,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 interface Harness {
-  client: ChaiAuthClient;
+  client: ZenAuthClient;
   storage: ReturnType<typeof createMemoryStorage>;
   navigated: string[];
   tokenRequests: URLSearchParams[];
@@ -62,7 +62,7 @@ function setup(): Harness {
     return json({}, 404);
   };
 
-  const client = new ChaiAuthClient({
+  const client = new ZenAuthClient({
     clientId: CLIENT_ID,
     redirectUri: REDIRECT,
     issuer: `${ISSUER}/`,
@@ -90,10 +90,10 @@ function setup(): Harness {
   return { client, storage, navigated, tokenRequests, revoked, clock, onToken, network };
 }
 
-const pendingOf = (h: Harness) => JSON.parse(h.storage.getItem(`chaiauth:${CLIENT_ID}:pending`) ?? "null");
+const pendingOf = (h: Harness) => JSON.parse(h.storage.getItem(`zenauth:${CLIENT_ID}:pending`) ?? "null");
 const setNonce = (h: Harness, n: string) => (h.client as unknown as { __setNonce: (n: string) => void }).__setNonce(n);
 
-/** Runs sign-in and returns the redirect URL ChaiAuth would send the browser back to. */
+/** Runs sign-in and returns the redirect URL ZenAuth would send the browser back to. */
 async function signInAndRedirect(h: Harness, extra: Record<string, string> = { code: "the-code" }, state?: string) {
   await h.client.signIn({ returnTo: "/dashboard" });
   const pending = pendingOf(h);
@@ -186,7 +186,7 @@ describe("redirect handling", () => {
     assert.equal(h.client.getState().status, "unauthenticated");
     assert.match(h.client.getState().error ?? "", /did not match/);
     assert.equal(h.tokenRequests.length, 0);
-    assert.equal(h.storage.getItem(`chaiauth:${CLIENT_ID}:tokens`), null);
+    assert.equal(h.storage.getItem(`zenauth:${CLIENT_ID}:tokens`), null);
   });
 
   test("shows a friendly message when the user cancels", async () => {
@@ -205,7 +205,7 @@ describe("redirect handling", () => {
     await h.client.initialize(url);
     assert.equal(h.client.getState().status, "unauthenticated");
     assert.match(h.client.getState().error ?? "", /nonce/);
-    assert.equal(h.storage.getItem(`chaiauth:${CLIENT_ID}:tokens`), null);
+    assert.equal(h.storage.getItem(`zenauth:${CLIENT_ID}:tokens`), null);
   });
 
   test("shows the server's reason when the code exchange fails", async () => {
@@ -234,7 +234,7 @@ describe("session", () => {
 
   test("is restored from storage after a reload", async () => {
     const h = await signedIn();
-    const reloaded = new ChaiAuthClient({
+    const reloaded = new ZenAuthClient({
       clientId: CLIENT_ID, redirectUri: REDIRECT, issuer: ISSUER, storage: h.storage,
       fetch: async (input, init) => {
         if (String(input).endsWith("openid-configuration")) return json(METADATA);
@@ -278,7 +278,7 @@ describe("session", () => {
 
     assert.equal(await h.client.getAccessToken(), null);
     assert.equal(h.client.getState().status, "unauthenticated");
-    assert.equal(h.storage.getItem(`chaiauth:${CLIENT_ID}:tokens`), null);
+    assert.equal(h.storage.getItem(`zenauth:${CLIENT_ID}:tokens`), null);
   });
 
   test("keeps the session when the network fails during refresh", async () => {
@@ -287,12 +287,12 @@ describe("session", () => {
     h.network.down = true;
     await assert.rejects(() => h.client.getAccessToken(), /Failed to fetch/);
     assert.equal(h.client.getState().status, "authenticated");
-    assert.notEqual(h.storage.getItem(`chaiauth:${CLIENT_ID}:tokens`), null);
+    assert.notEqual(h.storage.getItem(`zenauth:${CLIENT_ID}:tokens`), null);
   });
 
-  test("stays signed in with the cached profile if ChaiAuth is unreachable on reload", async () => {
+  test("stays signed in with the cached profile if ZenAuth is unreachable on reload", async () => {
     const h = await signedIn();
-    const offline = new ChaiAuthClient({
+    const offline = new ZenAuthClient({
       clientId: CLIENT_ID, redirectUri: REDIRECT, issuer: ISSUER, storage: h.storage,
       fetch: async () => { throw new TypeError("Failed to fetch"); },
       now: () => h.clock.now,
@@ -307,8 +307,8 @@ describe("session", () => {
     await h.client.signOut();
 
     assert.equal(h.client.getState().status, "unauthenticated");
-    assert.equal(h.storage.getItem(`chaiauth:${CLIENT_ID}:tokens`), null);
-    assert.equal(h.storage.getItem(`chaiauth:${CLIENT_ID}:user`), null);
+    assert.equal(h.storage.getItem(`zenauth:${CLIENT_ID}:tokens`), null);
+    assert.equal(h.storage.getItem(`zenauth:${CLIENT_ID}:user`), null);
     assert.equal(h.revoked.length, 1);
     assert.equal(h.revoked[0]!.get("token"), "refresh-1");
     assert.equal(await h.client.getAccessToken(), null);

@@ -17,7 +17,7 @@ const panels: Record<Variant, {
 }> = {
   login: {
     eyebrow: "Welcome back",
-    title: <>Pick up right <span className="ca-text-chai">where you left off</span>.</>,
+    title: <>Pick up right <span className="ca-text-brand">where you left off</span>.</>,
     text: "Your apps, sessions and security settings are one sign-in away.",
     points: [
       { icon: Fingerprint, title: "Sign in faster", text: "Use a passkey or an email link, no password needed." },
@@ -27,7 +27,7 @@ const panels: Record<Variant, {
   },
   signup: {
     eyebrow: "Get started free",
-    title: <>Add secure sign-in to <span className="ca-text-chai">your app</span> today.</>,
+    title: <>Add secure sign-in to <span className="ca-text-brand">your app</span> today.</>,
     text: "Create an account, register an app and start accepting users in minutes.",
     points: [
       { icon: UserPlus, title: "1. Create your account", text: "Free to start, no credit card required." },

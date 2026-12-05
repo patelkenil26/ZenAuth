@@ -1,16 +1,16 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { useChaiAuth } from "./provider";
-import { useChaiAuthStyles } from "./styles";
+import { useZenAuth } from "./provider";
+import { useZenAuthStyles } from "./styles";
 
 /** Renders its children only when a user is signed in. */
 export function SignedIn({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useChaiAuth();
+  const { isAuthenticated } = useZenAuth();
   return isAuthenticated ? <>{children}</> : null;
 }
 
 /** Renders its children only when nobody is signed in (not while the session is still loading). */
 export function SignedOut({ children }: { children: ReactNode }) {
-  const { status } = useChaiAuth();
+  const { status } = useZenAuth();
   return status === "unauthenticated" ? <>{children}</> : null;
 }
 
@@ -21,16 +21,16 @@ export interface SignInProps {
   returnTo?: string;
 }
 
-/** "Sign in with ChaiAuth" button. */
-export function SignIn({ children = "Sign in with ChaiAuth", className, returnTo }: SignInProps) {
-  useChaiAuthStyles();
-  const { signIn, isLoading, error } = useChaiAuth();
+/** "Sign in with ZenAuth" button. */
+export function SignIn({ children = "Sign in with ZenAuth", className, returnTo }: SignInProps) {
+  useZenAuthStyles();
+  const { signIn, isLoading, error } = useZenAuth();
 
   return (
     <>
       <button
         type="button"
-        className={className ?? "chaiauth-btn"}
+        className={className ?? "zenauth-btn"}
         disabled={isLoading}
         onClick={() => void signIn({ returnTo })}
       >
@@ -53,7 +53,7 @@ const initialsOf = (name?: string, email?: string): string => {
 };
 
 export interface UserButtonProps {
-  /** Adds a "Manage account" link, e.g. your ChaiAuth dashboard URL. */
+  /** Adds a "Manage account" link, e.g. your ZenAuth dashboard URL. */
   accountUrl?: string;
   /** Where to go after signing out. Defaults to staying on the page. */
   afterSignOutUrl?: string;
@@ -61,8 +61,8 @@ export interface UserButtonProps {
 
 /** Avatar with a menu showing the signed-in user and a sign-out action. Renders nothing when signed out. */
 export function UserButton({ accountUrl, afterSignOutUrl }: UserButtonProps) {
-  useChaiAuthStyles();
-  const { user, isAuthenticated, signOut } = useChaiAuth();
+  useZenAuthStyles();
+  const { user, isAuthenticated, signOut } = useZenAuth();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -92,10 +92,10 @@ export function UserButton({ accountUrl, afterSignOutUrl }: UserButtonProps) {
   };
 
   return (
-    <div className="chaiauth-user" ref={rootRef}>
+    <div className="zenauth-user" ref={rootRef}>
       <button
         type="button"
-        className="chaiauth-avatar"
+        className="zenauth-avatar"
         aria-label="Account menu"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -106,17 +106,17 @@ export function UserButton({ accountUrl, afterSignOutUrl }: UserButtonProps) {
       </button>
 
       {open && (
-        <div id={menuId} role="menu" className="chaiauth-menu">
-          <div className="chaiauth-head">
-            {user.name && <div className="chaiauth-name">{user.name}</div>}
-            {user.email && <div className="chaiauth-email">{user.email}</div>}
+        <div id={menuId} role="menu" className="zenauth-menu">
+          <div className="zenauth-head">
+            {user.name && <div className="zenauth-name">{user.name}</div>}
+            {user.email && <div className="zenauth-email">{user.email}</div>}
           </div>
           {accountUrl && (
-            <a role="menuitem" className="chaiauth-item" href={accountUrl} target="_blank" rel="noreferrer">
+            <a role="menuitem" className="zenauth-item" href={accountUrl} target="_blank" rel="noreferrer">
               Manage account
             </a>
           )}
-          <button type="button" role="menuitem" className="chaiauth-item" onClick={() => void handleSignOut()}>
+          <button type="button" role="menuitem" className="zenauth-item" onClick={() => void handleSignOut()}>
             Sign out
           </button>
         </div>

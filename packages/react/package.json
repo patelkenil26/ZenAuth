@@ -1,10 +1,10 @@
 {
-  "name": "@chaiauth/react",
+  "name": "@zenauth/react",
   "version": "0.4.0",
-  "description": "React SDK for ChaiAuth: <SignIn />, <UserButton /> and hooks, built on OpenID Connect with PKCE.",
+  "description": "React SDK for ZenAuth: <SignIn />, <UserButton /> and hooks, built on OpenID Connect with PKCE.",
   "license": "MIT",
   "keywords": [
-    "chaiauth",
+    "zenauth",
     "auth",
     "authentication",
     "openid-connect",

@@ -38,7 +38,7 @@ export function AccountHealthCard({ user }: { user: HealthUser }) {
             <circle cx="18" cy="18" r="15.9" fill="none" stroke="var(--border)" strokeWidth="2.6" />
             <circle
               cx="18" cy="18" r="15.9" fill="none" strokeWidth="2.6" strokeLinecap="round"
-              stroke={complete ? "var(--good)" : "var(--chai-bright)"}
+              stroke={complete ? "var(--good)" : "var(--zen-bright)"}
               pathLength={100} strokeDasharray="100" strokeDashoffset={100 - percent}
               className="ca-ring-fill"
             />

@@ -16,7 +16,7 @@ export function ProfileDetailsCard({ user }: { user: UserProfile }) {
 
   return (
     <section className="ca-glass relative overflow-hidden p-6 sm:p-8">
-      <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[var(--chai-mid)]/20 blur-3xl dark:hidden" />
+      <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-[var(--zen-mid)]/20 blur-3xl dark:hidden" />
 
       <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
         <span className="ca-avatar h-20 w-20 text-2xl">{initialsOf(user.name)}</span>
@@ -31,7 +31,7 @@ export function ProfileDetailsCard({ user }: { user: UserProfile }) {
                 <BadgeCheck className="h-3.5 w-3.5" /> Verified
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-[var(--chai-soft)]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-[var(--zen-soft)]">
                 <Clock className="h-3.5 w-3.5" /> Pending verification
               </span>
             )}

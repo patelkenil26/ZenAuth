@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { ChaiAuthClient, ChaiAuthError, createMemoryStorage, type AuthContext } from "./client";
+import { ZenAuthClient, ZenAuthError, createMemoryStorage, type AuthContext } from "./client";
 
 const ISSUER = "https://auth.test";
 const CLIENT_ID = "client-123";
@@ -63,7 +63,7 @@ function setup(authorize: (body: Record<string, unknown>) => Response, other: Re
     return json({}, 404);
   };
 
-  const client = new ChaiAuthClient({
+  const client = new ZenAuthClient({
     clientId: CLIENT_ID,
     redirectUri: REDIRECT,
     issuer: ISSUER,
@@ -105,9 +105,9 @@ describe("embedded password sign-in (browser-only mode)", () => {
     const h = setup(() => json({ success: false, message: "Invalid credentials", code: "UNAUTHORIZED" }, 401));
     await assert.rejects(
       () => h.client.signInWithPassword({ email: "asha@example.com", password: "nope" }),
-      (err: unknown) => err instanceof ChaiAuthError && err.message === "Invalid credentials" && err.code === "UNAUTHORIZED",
+      (err: unknown) => err instanceof ZenAuthError && err.message === "Invalid credentials" && err.code === "UNAUTHORIZED",
     );
-    assert.equal(h.storage.getItem(`chaiauth:${CLIENT_ID}:pending`), null);
+    assert.equal(h.storage.getItem(`zenauth:${CLIENT_ID}:pending`), null);
     assert.notEqual(h.client.getState().status, "authenticated");
   });
 
@@ -117,7 +117,7 @@ describe("embedded password sign-in (browser-only mode)", () => {
     });
     await assert.rejects(
       () => h.client.signInWithPassword({ email: "a@b.co", password: "pw" }),
-      (err: unknown) => err instanceof ChaiAuthError && err.code === "network_error",
+      (err: unknown) => err instanceof ZenAuthError && err.code === "network_error",
     );
   });
 });
@@ -144,7 +144,7 @@ describe("embedded password sign-in (backend mode)", () => {
     assert.equal(target.searchParams.get("code"), "the-code");
     assert.equal(target.searchParams.get("state"), "server-state");
     // No browser-side secrets were created
-    assert.equal(h.storage.getItem(`chaiauth:${CLIENT_ID}:pending`), null);
+    assert.equal(h.storage.getItem(`zenauth:${CLIENT_ID}:pending`), null);
   });
 });
 
@@ -159,7 +159,7 @@ describe("social sign-in", () => {
     assert.equal(ctx.client_id, CLIENT_ID);
     assert.equal(ctx.redirect_uri, REDIRECT);
     assert.equal(ctx.code_challenge_method, "S256");
-    assert.ok(h.storage.getItem(`chaiauth:${CLIENT_ID}:pending`), "pending login stored so the redirect back can finish");
+    assert.ok(h.storage.getItem(`zenauth:${CLIENT_ID}:pending`), "pending login stored so the redirect back can finish");
   });
 });
 
@@ -178,7 +178,7 @@ describe("two-factor step", () => {
     if (result.status !== "mfa_required") return;
     assert.equal(result.mfaToken, "mfa-tok");
     assert.equal(result.context.client_id, CLIENT_ID);
-    assert.ok(h.storage.getItem(`chaiauth:${CLIENT_ID}:pending`), "PKCE verifier must survive until the code is verified");
+    assert.ok(h.storage.getItem(`zenauth:${CLIENT_ID}:pending`), "PKCE verifier must survive until the code is verified");
     assert.notEqual(h.client.getState().status, "authenticated");
   });
 
@@ -203,9 +203,9 @@ describe("two-factor step", () => {
     if (first.status !== "mfa_required") throw new Error("expected mfa");
     await assert.rejects(
       () => h.client.verifyMfa({ mfaToken: first.mfaToken, code: "000000", context: first.context }),
-      (err: unknown) => err instanceof ChaiAuthError && err.message === "Invalid authenticator code",
+      (err: unknown) => err instanceof ZenAuthError && err.message === "Invalid authenticator code",
     );
-    assert.ok(h.storage.getItem(`chaiauth:${CLIENT_ID}:pending`));
+    assert.ok(h.storage.getItem(`zenauth:${CLIENT_ID}:pending`));
   });
 
   test("backend mode: the MFA step navigates to the server redirect URI", async () => {
@@ -240,7 +240,7 @@ describe("email code sign-in", () => {
     const h = setup(() => json({ success: false, message: "Invalid OTP.", code: "UNAUTHORIZED" }, 401));
     await assert.rejects(
       () => h.client.signInWithEmailCode({ email: "a@b.co", code: "000000" }),
-      (err: unknown) => err instanceof ChaiAuthError && err.message === "Invalid OTP.",
+      (err: unknown) => err instanceof ZenAuthError && err.message === "Invalid OTP.",
     );
   });
 });
@@ -259,7 +259,7 @@ describe("sign up", () => {
     const h = setup(ok, { "/o/register": () => json({ success: false, message: "Email already registered", code: "CONFLICT" }, 409) });
     await assert.rejects(
       () => h.client.signUp({ name: "Asha", email: "asha@example.com", password: "x" }),
-      (err: unknown) => err instanceof ChaiAuthError && err.code === "CONFLICT" && err.message === "Email already registered",
+      (err: unknown) => err instanceof ZenAuthError && err.code === "CONFLICT" && err.message === "Email already registered",
     );
   });
 });
@@ -282,7 +282,7 @@ describe("password reset and email verification (sent as the app)", () => {
     const h = setup(ok, { "/o/reset-password": () => json({ success: false, message: "Invalid or expired reset token", code: "BAD_REQUEST" }, 400) });
     await assert.rejects(
       () => h.client.resetPassword({ token: "old", password: "N3w!password" }),
-      (err: unknown) => err instanceof ChaiAuthError && err.message === "Invalid or expired reset token",
+      (err: unknown) => err instanceof ZenAuthError && err.message === "Invalid or expired reset token",
     );
   });
 

@@ -19,11 +19,11 @@ function highlight(code: string): ReactNode[] {
     const cls = comment
       ? "text-muted-foreground italic"
       : str
-        ? "text-[var(--chai-soft)]"
+        ? "text-[var(--zen-soft)]"
         : kw
-          ? "text-[var(--chai-mid)]"
+          ? "text-[var(--zen-mid)]"
           : prop
-            ? "text-[var(--chai-bright)]"
+            ? "text-[var(--zen-bright)]"
             : num
               ? "text-good"
               : "";
@@ -40,8 +40,8 @@ function highlight(code: string): ReactNode[] {
 
 export type CodeTab = { id: string; label: string; code: string };
 
-const LANG_KEY = "chaiauth-docs-lang";
-const LANG_EVENT = "chaiauth-docs-lang";
+const LANG_KEY = "zenauth-docs-lang";
+const LANG_EVENT = "zenauth-docs-lang";
 
 /** Same example in several languages. The chosen language is remembered and shared by every tab group on the page. */
 export function CodeTabs({ tabs, label }: { tabs: CodeTab[]; label: string }) {

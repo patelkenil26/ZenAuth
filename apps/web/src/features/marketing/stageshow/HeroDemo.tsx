@@ -23,10 +23,10 @@ import "./kit/stageshow.css";
 import "./hero-demo.css";
 
 /**
- * One loop that tells the whole ChaiAuth story:
- *   an app sends the user to ChaiAuth -> they approve on the consent screen ->
+ * One loop that tells the whole ZenAuth story:
+ *   an app sends the user to ZenAuth -> they approve on the consent screen ->
  *   they land back signed in, with a passkey -> the phone confirms the sign-in,
- *   and ChaiAuth has blocked a suspicious attempt from somewhere else.
+ *   and ZenAuth has blocked a suspicious attempt from somewhere else.
  * Real words only where the story needs them; the rest is filler.
  */
 
@@ -43,14 +43,14 @@ const POSTER: S = { view: "app", approved: true, blocked: true };
 
 const URLS: Record<View, string> = {
   signin: "acme.app/login",
-  consent: "auth.chaiauth.com/authorize",
+  consent: "zenauth.kenilpatel.in/authorize",
   app: "acme.app/dashboard",
 };
 
 async function script(a: Act<S>) {
   await a.wait(900);
 
-  // 1. The developer's app: sign in with ChaiAuth
+  // 1. The developer's app: sign in with ZenAuth
   await a.move("signin");
   await a.wait(350);
   await a.click();
@@ -64,7 +64,7 @@ async function script(a: Act<S>) {
   await a.set({ view: "app" });
   await a.wait(1000);
 
-  // 3. The phone confirms it, then ChaiAuth reports what it blocked
+  // 3. The phone confirms it, then ZenAuth reports what it blocked
   await a.set({ approved: true });
   await a.move("rest");
   await a.wait(1500);
@@ -88,7 +88,7 @@ const FACTS = [
   { icon: "wifi" as const, label: "Location", value: "Ahmedabad, IN" },
 ];
 
-// The ChaiAuth mark, drawn in white for the notification's app tile.
+// The ZenAuth mark, drawn in white for the notification's app tile.
 const MARK_PATH =
   "M0 32A32 32 0 1 0 64 32A32 32 0 1 0 0 32Z M26 35.39A12 12 0 1 1 38 35.39L45.5 48Q46.5 52 42.5 52L21.5 52Q17.5 52 18.5 48Z";
 function AppMark() {
@@ -134,7 +134,7 @@ export function HeroDemo() {
                       <Text className="cd-brand">Acme</Text>
                       <Text className="cd-sub">Sign in to your workspace</Text>
                       <Button variant="primary" size="large" data-target="signin" data-cursor="pointer" className="cd-sso">
-                        Sign in with ChaiAuth
+                        Sign in with ZenAuth
                       </Button>
                       <div className="cd-or">
                         <span />

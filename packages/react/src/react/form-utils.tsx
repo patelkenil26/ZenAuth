@@ -46,15 +46,15 @@ export const cx = (...parts: Array<string | undefined | false>) => parts.filter(
 
 export const cssVariables = (v: SignInFormAppearance["variables"]): CSSProperties => {
   const map: Record<string, string | undefined> = {
-    "--chaiauth-primary": v?.primary,
-    "--chaiauth-primary-fg": v?.primaryForeground,
-    "--chaiauth-fg": v?.foreground,
-    "--chaiauth-muted": v?.muted,
-    "--chaiauth-input-bg": v?.inputBackground,
-    "--chaiauth-border": v?.border,
-    "--chaiauth-danger": v?.danger,
-    "--chaiauth-radius": v?.radius,
-    "--chaiauth-font": v?.fontFamily,
+    "--zenauth-primary": v?.primary,
+    "--zenauth-primary-fg": v?.primaryForeground,
+    "--zenauth-fg": v?.foreground,
+    "--zenauth-muted": v?.muted,
+    "--zenauth-input-bg": v?.inputBackground,
+    "--zenauth-border": v?.border,
+    "--zenauth-danger": v?.danger,
+    "--zenauth-radius": v?.radius,
+    "--zenauth-font": v?.fontFamily,
   };
   return Object.fromEntries(Object.entries(map).filter(([, value]) => value)) as CSSProperties;
 };
@@ -83,16 +83,16 @@ export function Field({ label, value, onChange, type = "text", appearance, aside
   const id = useId();
   const cls = appearance?.classNames ?? {};
   return (
-    <div className={cx("chaiauth-field", cls.field)}>
-      <div className="chaiauth-label-row">
-        <label htmlFor={id} className={cx("chaiauth-label", cls.label)}>
+    <div className={cx("zenauth-field", cls.field)}>
+      <div className="zenauth-label-row">
+        <label htmlFor={id} className={cx("zenauth-label", cls.label)}>
           {label}
         </label>
         {aside}
       </div>
       <input
         id={id}
-        className={cx("chaiauth-input", cls.input)}
+        className={cx("zenauth-input", cls.input)}
         type={type}
         required
         value={value}
@@ -128,17 +128,17 @@ export function PasswordField({
   const [show, setShow] = useState(false);
   const cls = appearance?.classNames ?? {};
   return (
-    <div className={cx("chaiauth-field", cls.field)}>
-      <div className="chaiauth-label-row">
-        <label htmlFor={id} className={cx("chaiauth-label", cls.label)}>
+    <div className={cx("zenauth-field", cls.field)}>
+      <div className="zenauth-label-row">
+        <label htmlFor={id} className={cx("zenauth-label", cls.label)}>
           {label}
         </label>
         {aside}
       </div>
-      <div className="chaiauth-password">
+      <div className="zenauth-password">
         <input
           id={id}
-          className={cx("chaiauth-input", cls.input)}
+          className={cx("zenauth-input", cls.input)}
           type={show ? "text" : "password"}
           autoComplete={autoComplete}
           required
@@ -148,7 +148,7 @@ export function PasswordField({
         />
         <button
           type="button"
-          className="chaiauth-reveal"
+          className="zenauth-reveal"
           onClick={() => setShow((s) => !s)}
           aria-label={show ? "Hide password" : "Show password"}
           aria-pressed={show}

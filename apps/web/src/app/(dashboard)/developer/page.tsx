@@ -12,7 +12,7 @@ export default function DeveloperPage() {
       <PageHeader
         eyebrow="Developer tools"
         title="Applications"
-        description="Register apps that use ChaiAuth for sign-in, and manage their credentials and API keys."
+        description="Register apps that use ZenAuth for sign-in, and manage their credentials and API keys."
       />
       <DeveloperPageContent />
     </div>

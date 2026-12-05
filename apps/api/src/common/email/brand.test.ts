@@ -35,7 +35,7 @@ const appEmails = (): Array<[string, string]> => [
 ];
 
 describe("emails sent as an app", () => {
-  test("none of them ever mentions ChaiAuth", () => {
+  test("none of them ever mentions ZenAuth", () => {
     for (const [name, html] of appEmails()) {
       assert.doesNotMatch(html, /chai\s*auth/i, name);
     }
@@ -47,7 +47,7 @@ describe("emails sent as an app", () => {
     }
   });
 
-  test("buttons use the app's colour instead of ChaiAuth orange", () => {
+  test("buttons use the app's colour instead of ZenAuth orange", () => {
     const html = templates.verificationEmail("https://chaiform.example/verify-email?token=t", APP);
     assert.match(html, /#65a30d/);
     assert.doesNotMatch(html, /#EA6A1F/i);
@@ -69,25 +69,25 @@ describe("emails sent as an app", () => {
   });
 });
 
-describe("emails sent as ChaiAuth", () => {
-  test("keep the ChaiAuth brand when no app is given", () => {
+describe("emails sent as ZenAuth", () => {
+  test("keep the ZenAuth brand when no app is given", () => {
     const html = templates.verificationEmail("https://auth.example/verify-email?token=t");
     assert.match(html, /Auth<\/span>/);
-    assert.match(html, /Welcome to ChaiAuth/);
+    assert.match(html, /Welcome to ZenAuth/);
   });
 });
 
 describe("From header", () => {
   test("uses the app name on our verified sending address", () => {
-    assert.equal(brandModule.formatFrom("ChaiAuth <noreply@mail.example>", "ChaiForm"), "ChaiForm <noreply@mail.example>");
+    assert.equal(brandModule.formatFrom("ZenAuth <noreply@mail.example>", "ChaiForm"), "ChaiForm <noreply@mail.example>");
   });
 
   test("falls back to the default without an app name", () => {
-    assert.equal(brandModule.formatFrom("ChaiAuth <noreply@mail.example>"), "ChaiAuth <noreply@mail.example>");
+    assert.equal(brandModule.formatFrom("ZenAuth <noreply@mail.example>"), "ZenAuth <noreply@mail.example>");
   });
 
   test("a hostile name cannot inject headers or extra recipients", () => {
-    const from = brandModule.formatFrom("ChaiAuth <noreply@mail.example>", `Evil\r\nBcc: x@y.z <a@b.c>`);
+    const from = brandModule.formatFrom("ZenAuth <noreply@mail.example>", `Evil\r\nBcc: x@y.z <a@b.c>`);
     assert.doesNotMatch(from, /[\r\n]/);
     assert.equal(from.match(/</g)?.length, 1);
     assert.equal(brandModule.safeFromName(`A"B,C;D`), "ABCD");

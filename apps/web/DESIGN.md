@@ -1,18 +1,18 @@
   ---
-name: ChaiAuth
-description: Warm, tactile identity-provider UI. A cream "chai with milk" light theme and an obsidian-and-ember dark theme.
+name: ZenAuth
+description: Warm, tactile identity-provider UI. A warm cream light theme and an obsidian-and-ember dark theme.
 colors:
   masala-amber: "oklch(0.6 0.18 46)"
   masala-amber-dark: "oklch(0.725 0.163 48)"
-  chai-soft: "oklch(0.74 0.14 66)"
-  chai-bright: "oklch(0.68 0.17 54)"
-  chai-mid: "oklch(0.62 0.19 45)"
-  chai-rust: "oklch(0.52 0.17 38)"
+  zen-soft: "oklch(0.74 0.14 66)"
+  zen-bright: "oklch(0.68 0.17 54)"
+  zen-mid: "oklch(0.62 0.19 45)"
+  zen-rust: "oklch(0.52 0.17 38)"
   milk-cream: "oklch(0.975 0.012 80)"
   card-cream: "oklch(0.992 0.006 80)"
   raised-cream: "oklch(1 0.003 80)"
   sunken-cream: "oklch(0.955 0.014 78)"
-  steeped-ink: "oklch(0.22 0.02 50)"
+  deep-ink: "oklch(0.22 0.02 50)"
   soft-ink: "oklch(0.38 0.022 55)"
   muted-ink: "oklch(0.5 0.022 60)"
   cream-border: "oklch(0.89 0.018 75)"
@@ -66,39 +66,39 @@ spacing:
   gutter: "20px"
 components:
   button-primary:
-    backgroundColor: "{colors.chai-mid}"
+    backgroundColor: "{colors.zen-mid}"
     textColor: "{colors.raised-cream}"
     rounded: "{rounded.button}"
     height: "{spacing.control-height}"
     padding: "0 18px"
   button-ghost:
     backgroundColor: "{colors.sunken-cream}"
-    textColor: "{colors.steeped-ink}"
+    textColor: "{colors.deep-ink}"
     rounded: "{rounded.button}"
     height: "{spacing.control-height}"
     padding: "0 18px"
   input:
     backgroundColor: "{colors.sunken-cream}"
-    textColor: "{colors.steeped-ink}"
+    textColor: "{colors.deep-ink}"
     rounded: "{rounded.button}"
     height: "{spacing.control-height}"
     padding: "0 15px"
   card:
     backgroundColor: "{colors.card-cream}"
-    textColor: "{colors.steeped-ink}"
+    textColor: "{colors.deep-ink}"
     rounded: "{rounded.card}"
     padding: "24px"
 ---
 
-# Design System: ChaiAuth
+# Design System: ZenAuth
 
 ## Overview
 
 **Creative North Star: "The Warm Ledger"**
 
-ChaiAuth is a record-keeper that happens to be friendly. Every screen answers a question of trust (who is signing in, what is being approved, which session is live), and answers it in a warm voice. The system pairs precise structure (tabular numbers, mono labels, hairline borders, a strict control height) with the material warmth of cream paper, chai-brown ink and a single spiced accent.
+ZenAuth is a record-keeper that happens to be friendly. Every screen answers a question of trust (who is signing in, what is being approved, which session is live), and answers it in a warm voice. The system pairs precise structure (tabular numbers, mono labels, hairline borders, a strict control height) with the material warmth of cream paper, chai-brown ink and a single spiced accent.
 
-Light mode is "chai with milk": a cream canvas with soft ambient amber light and a fine paper grain. Dark mode is "obsidian and ember": flat solid surfaces, hairline borders and one static ember glow from above. The accent is reserved for the main action, the active state and one key word.
+Light mode is warm cream: a canvas with soft ambient amber light and a fine paper grain. Dark mode is "obsidian and ember": flat solid surfaces, hairline borders and one static ember glow from above. The accent is reserved for the main action, the active state and one key word.
 
 The system rejects three looks: **cold enterprise security** (shield-and-lock imagery, navy/teal, compliance-badge walls), **generic SaaS gradients** (purple-blue washes, glassmorphism everywhere, stock illustration) and **hacker-terminal aesthetics** (neon on black).
 
@@ -116,14 +116,14 @@ A warm, low-chroma neutral field with one saturated spiced-orange accent and a s
 ### Primary
 - **Masala Amber** (oklch(0.6 0.18 46)): Light-theme primary. Focus rings, links, active icon glyphs, eyebrow text, selection tint.
 - **Masala Amber, Ember** (oklch(0.725 0.163 48)): The same role in dark mode, lifted for contrast on obsidian.
-- **Chai Gradient** (chai-soft → chai-bright → chai-mid → chai-rust, 105°): The signature fill. Only on the primary CTA, the active nav indicator, avatars and one key heading word. Stops: oklch(0.74 0.14 66), oklch(0.68 0.17 54), oklch(0.62 0.19 45), oklch(0.52 0.17 38).
+- **Amber Gradient** (zen-soft → zen-bright → zen-mid → zen-rust, 105°): The signature fill. Only on the primary CTA, the active nav indicator, avatars and one key heading word. Stops: oklch(0.74 0.14 66), oklch(0.68 0.17 54), oklch(0.62 0.19 45), oklch(0.52 0.17 38).
 
 ### Neutral
 - **Milk Cream** (oklch(0.975 0.012 80)): Page canvas, light.
 - **Card Cream** (oklch(0.992 0.006 80)): Cards (level 1).
 - **Raised Cream** (oklch(1 0.003 80)): Raised surfaces and focused inputs (level 2).
 - **Sunken Cream** (oklch(0.955 0.014 78)): Input wells, code blocks, quiet sections.
-- **Steeped Ink** (oklch(0.22 0.02 50)): Primary text. **Soft Ink** (oklch(0.38 0.022 55)) for lead paragraphs. **Muted Ink** (oklch(0.5 0.022 60)) for secondary text.
+- **Deep Ink** (oklch(0.22 0.02 50)): Primary text. **Soft Ink** (oklch(0.38 0.022 55)) for lead paragraphs. **Muted Ink** (oklch(0.5 0.022 60)) for secondary text.
 - **Cream Border** (oklch(0.89 0.018 75)): Hairlines and dividers.
 - **Obsidian** (oklch(0.125 0.005 55)), **Obsidian Card** (oklch(0.165 0.006 55)), **Obsidian Raised** (oklch(0.2 0.007 55)): The dark canvas and its two surface levels. Borders are white at 8.5% (hairline) and 16% (strong).
 - **Ember Text** (oklch(0.955 0.006 70)): Primary text on dark.
@@ -132,7 +132,7 @@ A warm, low-chroma neutral field with one saturated spiced-orange accent and a s
 - **Verified Green** (oklch(0.55 0.13 152)): Success, live dot, "good" states. **Alert Red** (oklch(0.55 0.21 27)): Destructive actions and invalid fields. Toasts use paired tinted background, border and text colors for success, error, warning and info.
 
 ### Named Rules
-**The One Voice Rule.** Masala Amber and the chai gradient are the only saturated colors on a screen. Status colors appear only when they carry status.
+**The One Voice Rule.** Masala Amber and the amber gradient are the only saturated colors on a screen. Status colors appear only when they carry status.
 
 **The Tinted Neutral Rule.** Every neutral leans toward amber (hue 50–80). Never introduce a cold gray or pure #fff/#000 surface.
 
@@ -171,7 +171,7 @@ Depth is a three-level stack: **page (L0) → card (L1) → raised (L2)**, plus 
 - **Card** (`inset 0 1px 0 foreground/7%, 0 1px 2px shadow/40%, 0 24px 60px -34px shadow`): L1 cards, light mode.
 - **Raised** (`inset 0 1px 0 foreground/9%, 0 2px 4px shadow/45%, 0 32px 70px -28px shadow`): L2 surfaces.
 - **Sunken** (`inset 0 2px 6px shadow/35%`): input wells and code areas.
-- **CTA glow** (`0 12px 28px -14px chai-mid/75%`): the primary button, light mode only.
+- **CTA glow** (`0 12px 28px -14px zen-mid/75%`): the primary button, light mode only.
 
 ### Named Rules
 **The Theme Personality Rule.** Light may glow; dark may not. Never add colored glow, blur or aurora motion to dark surfaces.
@@ -184,7 +184,7 @@ Soft, generous, and consistent: controls use a 0.85rem radius (about 14px), card
 
 ### Buttons
 - **Shape:** 0.85rem radius, 44px tall (51px large), 600 weight, 0.9rem text.
-- **Primary:** Chai gradient fill, near-white text, an inner top highlight and a soft amber drop shadow. A light sheen sweeps across on hover.
+- **Primary:** Amber gradient fill, near-white text, an inner top highlight and a soft amber drop shadow. A light sheen sweeps across on hover.
 - **Hover / Focus / Active:** Lifts 2px on hover (1px in dark), presses to scale 0.97 on click. Focus shows a 2px Masala Amber outline offset 3px.
 - **Ghost:** Translucent secondary fill, 1px border, amber-tinted border and accent fill on hover.
 
@@ -201,7 +201,7 @@ Soft, generous, and consistent: controls use a 0.85rem radius (about 14px), card
 
 ### Navigation
 - **Marketing:** top navbar with links and a primary CTA.
-- **App:** sidebar `ca-nav-link` rows (42px tall, 0.8rem radius). The active row has an amber gradient wash and a 3px chai bar on its left edge. Hover nudges the row 2px right.
+- **App:** sidebar `ca-nav-link` rows (42px tall, 0.8rem radius). The active row has an amber gradient wash and a 3px amber bar on its left edge. Hover nudges the row 2px right.
 
 ### Spotlight Card (signature)
 A card whose border and surface react to the cursor: a radial amber sheen in light mode, a neutral white sheen and lit border in dark mode. Used on feature grids.
@@ -222,5 +222,5 @@ A small label above section titles. In light mode it is a tinted pill with an op
 - **Don't** use cold enterprise-security imagery (shields, padlocks, navy and teal, compliance-badge walls).
 - **Don't** use generic SaaS gradients, purple-blue washes or glassmorphism as decoration.
 - **Don't** use hacker-terminal tropes: neon green on black, matrix rain.
-- **Don't** spread the chai gradient beyond the CTA, the active nav indicator, avatars and one key heading word.
+- **Don't** spread the amber gradient beyond the CTA, the active nav indicator, avatars and one key heading word.
 - **Don't** invent customers, logos, stats or compliance badges in the interface (see PRODUCT.md).

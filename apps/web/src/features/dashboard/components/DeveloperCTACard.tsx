@@ -8,7 +8,7 @@ export function DeveloperCTACard() {
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
       <div className="relative z-10">
         <p className="ca-mono text-[0.68rem] uppercase text-primary" style={{ letterSpacing: ".14em" }}>
-          Build with ChaiAuth
+          Build with ZenAuth
         </p>
         <h2 className="mt-3 font-display text-xl font-semibold text-foreground" style={{ fontFamily: '"Sora", sans-serif' }}>
           Connect your first app

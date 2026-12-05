@@ -1,9 +1,9 @@
 {
-  "name": "@chaiauth/node",
+  "name": "@zenauth/node",
   "version": "0.1.0",
-  "description": "Server-side helpers for ChaiAuth: verify access tokens against your ChaiAuth JWKS and look up the signed-in user.",
+  "description": "Server-side helpers for ZenAuth: verify access tokens against your ZenAuth JWKS and look up the signed-in user.",
   "license": "MIT",
-  "keywords": ["chaiauth", "auth", "openid-connect", "oidc", "jwt", "jwks", "authentication"],
+  "keywords": ["zenauth", "auth", "openid-connect", "oidc", "jwt", "jwks", "authentication"],
   "type": "module",
   "sideEffects": false,
   "main": "./dist/index.cjs",

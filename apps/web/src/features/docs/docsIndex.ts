@@ -27,8 +27,8 @@ export const SEARCH_INDEX: SearchEntry[] = [
   { page: "token-exchange", anchor: "token-request", group: "Integrate", title: "Token request", text: "POST /o/token curl node fetch python requests" },
   { page: "token-exchange", anchor: "token-response", group: "Integrate", title: "Token response", text: "access_token id_token refresh_token token_type expires_in scope json" },
 
-  { page: "react-sdk", group: "Integrate", title: "React SDK", text: "@chaiauth/react ChaiAuthProvider hooks components pkce refresh sign-out useChaiAuth" },
-  { page: "react-sdk", anchor: "sdk-provider", group: "Integrate", title: "Wrap your app in the provider", text: "ChaiAuthProvider clientId redirectUri issuer providers.tsx" },
+  { page: "react-sdk", group: "Integrate", title: "React SDK", text: "@zenauth/react ZenAuthProvider hooks components pkce refresh sign-out useZenAuth" },
+  { page: "react-sdk", anchor: "sdk-provider", group: "Integrate", title: "Wrap your app in the provider", text: "ZenAuthProvider clientId redirectUri issuer providers.tsx" },
   { page: "react-sdk", anchor: "sdk-usage", group: "Integrate", title: "Use the SDK in a component", text: "header sign in sign out user hook button" },
 
   { page: "embedded-sign-in", group: "Integrate", title: "Embedded sign-in forms", text: "clerk form your own page theme sign in sign up two-factor mfa passwordless email code social turnstile appearance variables classNames application url origin" },

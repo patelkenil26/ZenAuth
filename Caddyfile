@@ -1,4 +1,4 @@
-# Used ONLY with `--profile standalone` (a VM where ChaiAuth owns ports 80/443).
+# Used ONLY with `--profile standalone` (a VM where ZenAuth owns ports 80/443).
 # On a shared VM, paste these two blocks into the existing Caddyfile instead (see DEPLOYMENT.md).
 # WEB_DOMAIN and API_DOMAIN come from .env.production via docker-compose.
 

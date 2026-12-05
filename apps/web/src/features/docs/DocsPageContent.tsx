@@ -116,7 +116,7 @@ function Callout({ children }: { children: ReactNode }) {
 
 const METHOD_STYLE: Record<string, string> = {
   GET: "bg-good/15 text-good ring-good/25",
-  POST: "bg-primary/15 text-[var(--chai-soft)] ring-primary/30",
+  POST: "bg-primary/15 text-[var(--zen-soft)] ring-primary/30",
 };
 
 export function DocsPageContent() {
@@ -169,12 +169,12 @@ curl -X POST ${backendHost}/o/token \\
 export const authOptions = {
   providers: [
     {
-      id: "chaiauth",
-      name: "ChaiAuth",
+      id: "zenauth",
+      name: "ZenAuth",
       type: "oauth",
       wellKnown: "${backendHost}/.well-known/openid-configuration",
-      clientId: process.env.CHAIAUTH_CLIENT_ID,
-      clientSecret: process.env.CHAIAUTH_CLIENT_SECRET,
+      clientId: process.env.ZENAUTH_CLIENT_ID,
+      clientSecret: process.env.ZENAUTH_CLIENT_SECRET,
       authorization: { params: { scope: "openid profile email" } },
       idToken: true,
       checks: ["pkce", "state"],
@@ -426,7 +426,7 @@ Retry-After: 42
         </div>
         <div className="absolute inset-x-0 bottom-0 h-px bg-transparent">
           <div
-            className="h-px bg-gradient-to-r from-[var(--chai-bright)] to-[var(--chai-mid)] shadow-[0_0_10px_var(--chai-mid)]"
+            className="h-px bg-gradient-to-r from-[var(--zen-bright)] to-[var(--zen-mid)] shadow-[0_0_10px_var(--zen-mid)]"
             style={{ width: `${progress}%`, transition: "width .1s linear" }}
           />
         </div>
@@ -461,12 +461,12 @@ Retry-After: 42
             <div className="ca-aurora opacity-70"><span /><span /><span /></div>
             <div className="ca-grid pointer-events-none absolute inset-0" />
             <div className="relative ca-fade-up">
-              <span className="ca-eyebrow"><BookOpen className="h-3.5 w-3.5" /> ChaiAuth docs · {DOCS_VERSION} · Updated {DOCS_UPDATED}</span>
+              <span className="ca-eyebrow"><BookOpen className="h-3.5 w-3.5" /> ZenAuth docs · {DOCS_VERSION} · Updated {DOCS_UPDATED}</span>
               <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl" style={{ fontFamily: '"Sora", sans-serif' }}>
-                Add sign-in to your app <span className="ca-text-chai-anim">in minutes.</span>
+                Add sign-in to your app <span className="ca-text-brand-anim">in minutes.</span>
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-7 text-text-soft">
-                ChaiAuth is an OpenID Connect provider. Passkeys, two-factor auth, sessions and consent all run on our UI.
+                ZenAuth is an OpenID Connect provider. Passkeys, two-factor auth, sessions and consent all run on our UI.
                 Your app just speaks standard OIDC.
               </p>
               <div className="mt-7 flex flex-wrap gap-3">
@@ -537,7 +537,7 @@ Retry-After: 42
           <Page id="authjs" active={page}>
           <H2
             id="authjs"
-            sub="ChaiAuth publishes an OpenID discovery document, so Auth.js finds the token, userinfo and JWKS endpoints by itself."
+            sub="ZenAuth publishes an OpenID discovery document, so Auth.js finds the token, userinfo and JWKS endpoints by itself."
           >
             Auth.js / NextAuth
           </H2>
@@ -587,7 +587,7 @@ Retry-After: 42
           <Page id="react-sdk" active={page}>
           <H2
             id="react-sdk"
-            sub="@chaiauth/react runs the whole flow for you: PKCE, state and nonce checks, token refresh and sign-out, with ready-made components."
+            sub="@zenauth/react runs the whole flow for you: PKCE, state and nonce checks, token refresh and sign-out, with ready-made components."
           >
             React SDK
           </H2>
@@ -602,7 +602,7 @@ Retry-After: 42
           <Callout>
             The SDK uses PKCE, so your client secret is never needed in the browser. The provider finishes sign-in on whatever
             page your redirect URI points to, so that page only has to render inside{" "}
-            <code className="ca-mono text-primary">&lt;ChaiAuthProvider&gt;</code>. The package lives in this repo (
+            <code className="ca-mono text-primary">&lt;ZenAuthProvider&gt;</code>. The package lives in this repo (
             <code className="ca-mono text-primary">packages/react</code>) until it is published to npm.
           </Callout>
           </Page>
@@ -610,7 +610,7 @@ Retry-After: 42
           <Page id="embedded-sign-in" active={page}>
           <H2
             id="embedded-sign-in"
-            sub="Like Clerk: the form lives in your own page and theme. Your users never see a ChaiAuth screen."
+            sub="Like Clerk: the form lives in your own page and theme. Your users never see a ZenAuth screen."
           >
             Embedded sign-in forms
           </H2>
@@ -633,7 +633,7 @@ Retry-After: 42
           </div>
           <Callout>
             <strong>Required:</strong> set your app&apos;s <em>Application URL</em> in the developer console to the site that
-            hosts the form (for example <code className="ca-mono text-primary">https://yourapp.com</code>). ChaiAuth only accepts
+            hosts the form (for example <code className="ca-mono text-primary">https://yourapp.com</code>). ZenAuth only accepts
             embedded sign-ins from that origin. Also add the same domain to your Turnstile widget for sign-up.
           </Callout>
           <H3 id="embedded-backend-mode">Keep the client secret on your server</H3>
@@ -643,23 +643,23 @@ Retry-After: 42
           <Callout>
             Without <code className="ca-mono text-primary">getAuthContext</code> the SDK runs as a public client and finishes
             the sign-in in the browser (PKCE only). With it, your server owns the PKCE verifier and client secret, and the browser
-            only ever holds a one-time code. Passwords go from the browser straight to ChaiAuth and never touch your server.
+            only ever holds a one-time code. Passwords go from the browser straight to ZenAuth and never touch your server.
           </Callout>
           </Page>
 
           <Page id="branded-emails" active={page}>
           <H2
             id="branded-emails"
-            sub="When a user acts on YOUR site, every email goes out as your app. They never learn that ChaiAuth exists."
+            sub="When a user acts on YOUR site, every email goes out as your app. They never learn that ZenAuth exists."
           >
             Branded emails
           </H2>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {[
-              ["Sent as your app", "Verify email, welcome, reset password, password changed, sign-in codes and new-device alerts use your app's name, logo, colour and sender name. 'ChaiAuth' appears nowhere."],
+              ["Sent as your app", "Verify email, welcome, reset password, password changed, sign-in codes and new-device alerts use your app's name, logo, colour and sender name. 'ZenAuth' appears nowhere."],
               ["Links go to your site", "Verification and reset links open your own /verify-email and /reset-password pages, which render the SDK components below."],
               ["Set it once", "In the developer console, open your app and set Application URL, Sender name, Logo URL and Brand colour."],
-              ["Only for your users", "App-branded email is sent only to people who signed up or signed in through your app. Everyone else gets nothing (reset) or a neutral ChaiAuth email (codes)."],
+              ["Only for your users", "App-branded email is sent only to people who signed up or signed in through your app. Everyone else gets nothing (reset) or a neutral ZenAuth email (codes)."],
             ].map(([t, d]) => (
               <div key={t} className="ca-glass rounded-2xl p-5">
                 <div className="text-sm font-semibold text-foreground">{t}</div>
@@ -671,11 +671,11 @@ Retry-After: 42
             <CodeBlock label="your pages" code={brandedEmailsCode} />
           </Reveal>
           <Callout>
-            <strong>Sender address:</strong> the display name is your app&apos;s, but the address is ChaiAuth&apos;s verified
+            <strong>Sender address:</strong> the display name is your app&apos;s, but the address is ZenAuth&apos;s verified
             sending domain. To send from your own domain (for example{" "}
-            <code className="ca-mono text-primary">noreply@yourapp.com</code>), the ChaiAuth operator has to verify that domain
+            <code className="ca-mono text-primary">noreply@yourapp.com</code>), the ZenAuth operator has to verify that domain
             with the email provider. <strong>Not covered:</strong> Google&apos;s own consent screen still shows the name of the
-            Google OAuth client, which is ChaiAuth&apos;s.
+            Google OAuth client, which is ZenAuth&apos;s.
           </Callout>
           </Page>
 
@@ -723,7 +723,7 @@ Retry-After: 42
                 ["login_context", "Device, IP and approximate location of each sign-in, in the ID token."],
               ].map(([s, d]) => (
                 <div key={s} className="ca-glass rounded-2xl p-5">
-                  <code className="ca-mono rounded-md bg-primary/12 px-2 py-1 text-xs text-[var(--chai-soft)]">{s}</code>
+                  <code className="ca-mono rounded-md bg-primary/12 px-2 py-1 text-xs text-[var(--zen-soft)]">{s}</code>
                   <p className="mt-3 text-sm leading-6 text-muted-foreground">{d}</p>
                 </div>
               ))}
@@ -744,7 +744,7 @@ Retry-After: 42
           <Callout>
             <strong>What it is:</strong> the sign-in request&apos;s IP, browser, OS, device type and language, plus a location
             looked up from the IP in an offline database (the IP is never sent to a third party). Location is approximate, city
-            level at best, and not a GPS position. <strong>What ChaiAuth does with it:</strong> keeps a login history per user
+            level at best, and not a GPS position. <strong>What ZenAuth does with it:</strong> keeps a login history per user
             and emails them when a sign-in comes from an unfamiliar browser, OS and country combination.{" "}
             <strong>What you do:</strong> store it in your own database (use <code className="ca-mono text-primary">event_id</code>{" "}
             as a unique key so a replayed callback cannot add a duplicate), show it in your account-security page, or step up
@@ -756,7 +756,7 @@ Retry-After: 42
           <Page id="server-api" active={page}>
           <H2
             id="server-api"
-            sub="Create an API key in the developer console (open your app, then API keys) to call ChaiAuth from your own backend, without a user present."
+            sub="Create an API key in the developer console (open your app, then API keys) to call ZenAuth from your own backend, without a user present."
           >
             Server API &amp; keys
           </H2>
@@ -934,7 +934,7 @@ Retry-After: 42
             <div className="ca-glass rounded-2xl p-4">
               <BookOpen className="h-5 w-5 text-primary" />
               <p className="mt-3 text-sm font-medium text-foreground">Need a hand?</p>
-              <p className="mt-1.5 text-xs leading-5 text-muted-foreground">Ask us anything about integrating ChaiAuth.</p>
+              <p className="mt-1.5 text-xs leading-5 text-muted-foreground">Ask us anything about integrating ZenAuth.</p>
               <Link href="/contact" className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:gap-2.5 transition-all">
                 Contact us <ArrowRight className="h-3.5 w-3.5" />
               </Link>

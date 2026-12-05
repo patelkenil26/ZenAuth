@@ -13,7 +13,7 @@ export default function LoginPage() {
   return (
     <AuthLayout
       title="Welcome back"
-      subtitle="Sign in to continue to your ChaiAuth account."
+      subtitle="Sign in to continue to your ZenAuth account."
       footer={
         <>
           Don&apos;t have an account?{" "}

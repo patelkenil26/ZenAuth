@@ -1,21 +1,21 @@
 /** Code samples for the docs page that need the real host URLs filled in. */
 export function buildSnippets(backendHost: string, frontendHost: string) {
   const sdkProviderCode = `"use client";
-import { ChaiAuthProvider } from "@chaiauth/react";
+import { ZenAuthProvider } from "@zenauth/react";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <ChaiAuthProvider
-      clientId={process.env.NEXT_PUBLIC_CHAIAUTH_CLIENT_ID!}
+    <ZenAuthProvider
+      clientId={process.env.NEXT_PUBLIC_ZENAUTH_CLIENT_ID!}
       redirectUri="https://yourapp.com/auth/callback" // exactly as registered
       issuer="${backendHost}"
     >
       {children}
-    </ChaiAuthProvider>
+    </ZenAuthProvider>
   );
 }`;
 
-  const sdkUsageCode = `import { SignIn, SignedIn, SignedOut, UserButton, useChaiAuth } from "@chaiauth/react";
+  const sdkUsageCode = `import { SignIn, SignedIn, SignedOut, UserButton, useZenAuth } from "@zenauth/react";
 
 export function Header() {
   return (
@@ -32,7 +32,7 @@ export function Header() {
 
 // Calling your own backend with the user's access token
 export function useApi() {
-  const { getAccessToken } = useChaiAuth();
+  const { getAccessToken } = useZenAuth();
   return async (path: string) => {
     const token = await getAccessToken(); // refreshed automatically when needed
     return fetch(path, { headers: { Authorization: \`Bearer \${token}\` } });
@@ -59,9 +59,9 @@ curl "${backendHost}/v1/users/USER_ID" \\
   }
 }`;
 
-  const embeddedFormsCode = `import { SignInForm, SignUpForm } from "@chaiauth/react";
+  const embeddedFormsCode = `import { SignInForm, SignUpForm } from "@zenauth/react";
 
-// Rendered INSIDE your own page and theme: the user never visits ChaiAuth.
+// Rendered INSIDE your own page and theme: the user never visits ZenAuth.
 export function LoginPage() {
   return (
     <SignInForm
@@ -80,16 +80,16 @@ export function SignupPage() {
 }
 
 // Prefer your own UI? Same flows as hooks:
-// const { signInWithPassword, sendEmailCode, signInWithEmailCode, verifyMfa, signUp } = useChaiAuth();`;
+// const { signInWithPassword, sendEmailCode, signInWithEmailCode, verifyMfa, signUp } = useZenAuth();`;
 
   const embeddedBackendCode = `// 1. Your SERVER starts the sign-in. It keeps the PKCE verifier and client secret.
-app.get("/auth/chaiauth/start", async (req, res) => {
+app.get("/auth/zenauth/start", async (req, res) => {
   const state = randomUrlSafe(24), nonce = randomUrlSafe(24), verifier = randomUrlSafe(48);
-  res.cookie("chaiauth-flow", sign({ state, nonce, verifier }), { httpOnly: true, sameSite: "lax" });
+  res.cookie("zenauth-flow", sign({ state, nonce, verifier }), { httpOnly: true, sameSite: "lax" });
   res.json({
     context: {
       client_id: CLIENT_ID,
-      redirect_uri: "https://yourapp.com/auth/chaiauth/callback",
+      redirect_uri: "https://yourapp.com/auth/zenauth/callback",
       scope: "openid profile email login_context",
       state, nonce,
       code_challenge: sha256Base64Url(verifier),
@@ -98,11 +98,11 @@ app.get("/auth/chaiauth/start", async (req, res) => {
   });
 });
 
-// 2. Your page passes that context to the SDK. The browser posts the credentials straight to ChaiAuth,
+// 2. Your page passes that context to the SDK. The browser posts the credentials straight to ZenAuth,
 //    then navigates to your callback with the code. Your server finishes the exchange (see "Token exchange").
-<SignInForm getAuthContext={() => fetch("/auth/chaiauth/start", { credentials: "include" }).then((r) => r.json()).then((j) => j.context)} />`;
+<SignInForm getAuthContext={() => fetch("/auth/zenauth/start", { credentials: "include" }).then((r) => r.json()).then((j) => j.context)} />`;
 
-  const brandedEmailsCode = `// Three pages on YOUR site. The emails link to them, so users never see ChaiAuth.
+  const brandedEmailsCode = `// Three pages on YOUR site. The emails link to them, so users never see ZenAuth.
 
 // app/forgot-password/page.tsx
 <ForgotPasswordForm turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY} />
@@ -140,8 +140,8 @@ const res = await fetch("${backendHost}/o/token", {
   headers: { "Content-Type": "application/x-www-form-urlencoded" },
   body: new URLSearchParams({
     grant_type: "authorization_code",
-    client_id: process.env.CHAIAUTH_CLIENT_ID!,
-    client_secret: process.env.CHAIAUTH_CLIENT_SECRET!,
+    client_id: process.env.ZENAUTH_CLIENT_ID!,
+    client_secret: process.env.ZENAUTH_CLIENT_SECRET!,
     code: authorizationCode,
     redirect_uri: "https://yourapp.com/auth/callback",
     code_verifier: pkceVerifier,
@@ -157,8 +157,8 @@ res = requests.post(
     "${backendHost}/o/token",
     data={
         "grant_type": "authorization_code",
-        "client_id": os.environ["CHAIAUTH_CLIENT_ID"],
-        "client_secret": os.environ["CHAIAUTH_CLIENT_SECRET"],
+        "client_id": os.environ["ZENAUTH_CLIENT_ID"],
+        "client_secret": os.environ["ZENAUTH_CLIENT_SECRET"],
         "code": authorization_code,
         "redirect_uri": "https://yourapp.com/auth/callback",
         "code_verifier": pkce_verifier,
@@ -168,20 +168,20 @@ tokens = res.json()`;
 
   const apiKeyNodeCode = `// List the users who granted your app access (Node 18+)
 const res = await fetch("${backendHost}/v1/users?limit=20", {
-  headers: { Authorization: \`Bearer \${process.env.CHAIAUTH_API_KEY}\` },
+  headers: { Authorization: \`Bearer \${process.env.ZENAUTH_API_KEY}\` },
 });
 const users = await res.json();
 
 // One user
 const one = await fetch("${backendHost}/v1/users/USER_ID", {
-  headers: { Authorization: \`Bearer \${process.env.CHAIAUTH_API_KEY}\` },
+  headers: { Authorization: \`Bearer \${process.env.ZENAUTH_API_KEY}\` },
 }).then((r) => r.json());`;
 
   const apiKeyPythonCode = `# List the users who granted your app access
 import os
 import requests
 
-headers = {"Authorization": f"Bearer {os.environ['CHAIAUTH_API_KEY']}"}
+headers = {"Authorization": f"Bearer {os.environ['ZENAUTH_API_KEY']}"}
 
 users = requests.get("${backendHost}/v1/users", params={"limit": 20}, headers=headers).json()
 

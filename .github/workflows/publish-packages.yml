@@ -1,10 +1,10 @@
 name: Publish SDK packages to npm
 
-# Publishes @chaiauth/react and @chaiauth/node.
+# Publishes @zenauth/react and @zenauth/node.
 # How to release:
 #   1. Bump "version" in packages/react/package.json and/or packages/node/package.json
 #   2. git tag sdk-v0.1.0 && git push origin sdk-v0.1.0     (or run this workflow manually)
-# Needs the repository secret NPM_TOKEN (an npm "Automation" token with publish rights to the @chaiauth scope).
+# Needs the repository secret NPM_TOKEN (an npm "Automation" token with publish rights to the @zenauth scope).
 
 on:
   push:
@@ -36,12 +36,12 @@ jobs:
 
       - name: Type check, test and build the SDKs
         run: |
-          pnpm --filter @chaiauth/react --filter @chaiauth/node run check-types
-          pnpm --filter @chaiauth/react --filter @chaiauth/node run test
-          pnpm --filter @chaiauth/react --filter @chaiauth/node run build
+          pnpm --filter @zenauth/react --filter @zenauth/node run check-types
+          pnpm --filter @zenauth/react --filter @zenauth/node run test
+          pnpm --filter @zenauth/react --filter @zenauth/node run build
 
       # Publishes only the packages whose version is not on npm yet; already-published versions are skipped.
       - name: Publish to npm
-        run: pnpm --filter @chaiauth/react --filter @chaiauth/node publish --access public --no-git-checks
+        run: pnpm --filter @zenauth/react --filter @zenauth/node publish --access public --no-git-checks
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

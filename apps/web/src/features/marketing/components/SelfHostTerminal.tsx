@@ -40,7 +40,7 @@ export function SelfHostTerminal() {
   return (
     <div className="ca-code overflow-hidden rounded-2xl border border-border bg-[var(--code-bg)] shadow-[0_24px_60px_-34px_var(--shadow-color)]">
       <div className="flex items-center justify-between border-b border-border/80 pl-4 pr-2">
-        <span className="ca-mono text-[0.78rem] text-muted-foreground">~/chaiauth</span>
+        <span className="ca-mono text-[0.78rem] text-muted-foreground">Terminal</span>
         <button
           type="button"
           onClick={copy}

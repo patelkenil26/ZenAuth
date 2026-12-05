@@ -1,11 +1,11 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Field, PasswordField, cssVariables, cx, errorMessage, useTurnstile, type SignInFormAppearance } from "./form-utils";
-import { useChaiAuth } from "./provider";
-import { useChaiAuthStyles } from "./styles";
+import { useZenAuth } from "./provider";
+import { useZenAuthStyles } from "./styles";
 
 export interface SignUpFormProps {
   /**
-   * Cloudflare Turnstile site key. ChaiAuth requires the anti-bot check for sign-ups, so this is needed in
+   * Cloudflare Turnstile site key. ZenAuth requires the anti-bot check for sign-ups, so this is needed in
    * production. Add your site's domain to the widget in the Cloudflare dashboard.
    */
   turnstileSiteKey?: string;
@@ -19,7 +19,7 @@ export interface SignUpFormProps {
   appearance?: SignInFormAppearance;
 }
 
-/** Account creation rendered inside YOUR page. ChaiAuth emails a verification link afterwards. */
+/** Account creation rendered inside YOUR page. ZenAuth emails a verification link afterwards. */
 export function SignUpForm({
   turnstileSiteKey,
   onSuccess,
@@ -29,8 +29,8 @@ export function SignUpForm({
   footer,
   appearance,
 }: SignUpFormProps) {
-  useChaiAuthStyles();
-  const { signUp } = useChaiAuth();
+  useZenAuthStyles();
+  const { signUp } = useZenAuth();
   const errorId = useId();
   const cls = appearance?.classNames ?? {};
   const captcha = useTurnstile(turnstileSiteKey);
@@ -68,25 +68,25 @@ export function SignUpForm({
 
   if (done) {
     return (
-      <div className={cx("chaiauth-form", cls.root)} style={style} data-chaiauth="sign-up-done">
+      <div className={cx("zenauth-form", cls.root)} style={style} data-zenauth="sign-up-done">
         <header>
-          <h2 className={cx("chaiauth-form-title", cls.title)}>Check your email</h2>
+          <h2 className={cx("zenauth-form-title", cls.title)}>Check your email</h2>
         </header>
-        <p role="status" className={cx("chaiauth-notice", cls.success)}>
+        <p role="status" className={cx("zenauth-notice", cls.success)}>
           {done}
         </p>
-        {footer && <div className="chaiauth-form-footer">{footer}</div>}
+        {footer && <div className="zenauth-form-footer">{footer}</div>}
       </div>
     );
   }
 
   const needsCaptcha = Boolean(turnstileSiteKey);
   return (
-    <div className={cx("chaiauth-form", cls.root)} style={style} data-chaiauth="sign-up">
+    <div className={cx("zenauth-form", cls.root)} style={style} data-zenauth="sign-up">
       {(title || subtitle) && (
         <header>
-          {title && <h2 className={cx("chaiauth-form-title", cls.title)}>{title}</h2>}
-          {subtitle && <p className={cx("chaiauth-form-subtitle", cls.subtitle)}>{subtitle}</p>}
+          {title && <h2 className={cx("zenauth-form-title", cls.title)}>{title}</h2>}
+          {subtitle && <p className={cx("zenauth-form-subtitle", cls.subtitle)}>{subtitle}</p>}
         </header>
       )}
 
@@ -110,24 +110,24 @@ export function SignUpForm({
           appearance={appearance}
         />
 
-        {needsCaptcha && <div ref={captcha.ref} className="chaiauth-captcha" />}
+        {needsCaptcha && <div ref={captcha.ref} className="zenauth-captcha" />}
 
         {(error || captcha.failed) && (
-          <p id={errorId} role="alert" className={cx("chaiauth-error", cls.error)}>
+          <p id={errorId} role="alert" className={cx("zenauth-error", cls.error)}>
             {error ?? captcha.failed}
           </p>
         )}
 
         <button
           type="submit"
-          className={cx("chaiauth-submit", cls.button)}
+          className={cx("zenauth-submit", cls.button)}
           disabled={pending || !name || !email || !password || (needsCaptcha && !captcha.token)}
         >
           {pending ? "Creating account…" : submitLabel}
         </button>
       </form>
 
-      {footer && <div className="chaiauth-form-footer">{footer}</div>}
+      {footer && <div className="zenauth-form-footer">{footer}</div>}
     </div>
   );
 }

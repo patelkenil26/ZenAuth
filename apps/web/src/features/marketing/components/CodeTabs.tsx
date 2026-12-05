@@ -12,24 +12,24 @@ const TABS: Tab[] = [
     file: "providers.tsx",
     code: `"use client";
 import {
-  ChaiAuthProvider,
+  ZenAuthProvider,
   SignIn,
   SignedIn,
   SignedOut,
   UserButton,
-} from "@chaiauth/react";
+} from "@zenauth/react";
 
 export function Providers({ children }) {
   return (
-    <ChaiAuthProvider
-      clientId={process.env.NEXT_PUBLIC_CHAIAUTH_CLIENT_ID!}
+    <ZenAuthProvider
+      clientId={process.env.NEXT_PUBLIC_ZENAUTH_CLIENT_ID!}
       redirectUri="https://yourapp.com/auth/callback"
       issuer="https://auth.example.com"
     >
       <SignedOut><SignIn returnTo="/dashboard" /></SignedOut>
       <SignedIn><UserButton /></SignedIn>
       {children}
-    </ChaiAuthProvider>
+    </ZenAuthProvider>
   );
 }`,
   },
@@ -39,12 +39,12 @@ export function Providers({ children }) {
     file: "auth.ts",
     code: `// Works with next-auth, Auth.js, Passport...
 // Discovery: /.well-known/openid-configuration
-export const chaiauth = {
-  id: "chaiauth",
+export const zenauth = {
+  id: "zenauth",
   type: "oidc",
   issuer: "https://auth.example.com",
-  clientId: process.env.CHAIAUTH_CLIENT_ID,
-  clientSecret: process.env.CHAIAUTH_CLIENT_SECRET,
+  clientId: process.env.ZENAUTH_CLIENT_ID,
+  clientSecret: process.env.ZENAUTH_CLIENT_SECRET,
   checks: ["pkce", "state"],
 };`,
   },

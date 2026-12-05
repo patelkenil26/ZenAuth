@@ -5,7 +5,7 @@ import { constructMetadata } from "@/config/site";
 
 export const metadata: Metadata = constructMetadata({
   title: "Dashboard",
-  description: "Manage your ChaiAuth profile and security.",
+  description: "Manage your ZenAuth profile and security.",
 });
 
 export default function DashboardLayout({

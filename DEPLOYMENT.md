@@ -1,4 +1,4 @@
-# ChaiAuth deployment runbook (Oracle Cloud VM + Docker + GitHub Actions)
+# ZenAuth deployment runbook (Oracle Cloud VM + Docker + GitHub Actions)
 
 Read top to bottom the first time. Later, jump to **Everyday use** and **Troubleshooting**.
 
@@ -18,14 +18,14 @@ Files: `Dockerfile.api`, `Dockerfile.web`, `docker-compose.prod.yml`, `Caddyfile
 
 ## Our setup
 
-ChaiAuth runs on its **own Oracle VM** (`chaiauth-server`, Ubuntu 22.04, x86, 1 GB RAM + 2 GB swap), separate from ChaiForm's VM, so the two cannot affect each other.
+ZenAuth runs on its **own Oracle VM** (`chaiauth-server`, Ubuntu 22.04, x86, 1 GB RAM + 2 GB swap), separate from ChaiForm's VM, so the two cannot affect each other.
 
 | Thing | Value |
 |---|---|
-| Web (`WEB_DOMAIN`) | `chaiauth.kenilpatel.in` |
+| Web (`WEB_DOMAIN`) | `zenauth.kenilpatel.in` |
 | API / OIDC issuer (`API_DOMAIN`) | `auth-api.kenilpatel.in` |
 | VM user / folder | `ubuntu` / `~/chaiauth` |
-| Caddy | bundled with ChaiAuth: GitHub variable `BUNDLED_CADDY=true` |
+| Caddy | bundled with ZenAuth: GitHub variable `BUNDLED_CADDY=true` |
 | Platform | `DOCKER_PLATFORMS=linux/amd64` |
 
 Docker, swap and the firewall rules (80/443 in `iptables`) are already set up on the VM. The Oracle network security list is shared with ChaiForm's VM, where ports 80/443 are already open.
@@ -36,7 +36,7 @@ Docker, swap and the firewall rules (80/443 in `iptables`) are already set up on
 
 ### 1. DNS
 At your DNS provider for `kenilpatel.in`, add two **A records** to the VM's public IP:
-- `chaiauth` → `<VM_IP>`
+- `zenauth` → `<VM_IP>`
 - `auth-api` → `<VM_IP>`
 If you use Cloudflare, set them to **DNS only** (grey cloud) at first.
 
@@ -57,7 +57,7 @@ The OIDC signing keys (`~/chaiauth/cert/`) are generated automatically by the fi
 **Secrets**
 | Name | Value |
 |---|---|
-| `DOCKERHUB_TOKEN` | a **new** Docker Hub access token (Read & Write) for ChaiAuth |
+| `DOCKERHUB_TOKEN` | a **new** Docker Hub access token (Read & Write) for ZenAuth |
 | `SSH_PRIVATE_KEY` | full contents of the private key file for this VM |
 
 **Variables**
@@ -65,7 +65,7 @@ The OIDC signing keys (`~/chaiauth/cert/`) are generated automatically by the fi
 |---|---|
 | `DOCKERHUB_USERNAME` | your Docker Hub username |
 | `SERVER_IP` | the VM's public IP |
-| `WEB_DOMAIN` | `chaiauth.kenilpatel.in` (domain only, no `https://`) |
+| `WEB_DOMAIN` | `zenauth.kenilpatel.in` (domain only, no `https://`) |
 | `API_DOMAIN` | `auth-api.kenilpatel.in` |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile **site** key (public) |
 | `BUNDLED_CADDY` | `true` |
@@ -76,7 +76,7 @@ The OIDC signing keys (`~/chaiauth/cert/`) are generated automatically by the fi
 
 ### 4. Provider dashboards
 - **Google / GitHub OAuth callback URLs:** `https://auth-api.kenilpatel.in/api/auth/providers/google/callback` and `.../github/callback`.
-- **Turnstile:** widget for hostname `chaiauth.kenilpatel.in`. Site key → GitHub; secret key → `.env.production` (`TURNSTILE_SECRET_KEY`).
+- **Turnstile:** widget for hostname `zenauth.kenilpatel.in`. Site key → GitHub; secret key → `.env.production` (`TURNSTILE_SECRET_KEY`).
 - **Resend:** verify your sending domain, then set `EMAIL_FROM` to an address on it.
 
 ---
@@ -89,7 +89,7 @@ Verify:
 curl https://auth-api.kenilpatel.in/health
 curl https://auth-api.kenilpatel.in/.well-known/openid-configuration
 ```
-Then open `https://chaiauth.kenilpatel.in`, register and log in.
+Then open `https://zenauth.kenilpatel.in`, register and log in.
 
 ## Everyday use
 Deploy = push to `main`. On the VM, in `~/chaiauth`:
@@ -106,7 +106,7 @@ free -h                     # memory check (1 GB VM: watch swap usage)
 
 **Backups** (before risky changes):
 ```bash
-docker exec chaiauth-postgres pg_dump -U postgres chaiauth > chaiauth-$(date +%F).sql
+docker exec chaiauth-postgres pg_dump -U postgres chaiauth > zenauth-$(date +%F).sql
 cp -r ~/chaiauth/cert ~/chaiauth-cert-backup      # signing keys: losing them invalidates issued tokens
 ```
 

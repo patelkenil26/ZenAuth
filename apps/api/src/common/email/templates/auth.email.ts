@@ -1,5 +1,5 @@
 import { escapeHtml } from "../../utils/html";
-import { chaiAuthBrand, type EmailBrand } from "../brand";
+import { zenAuthBrand, type EmailBrand } from "../brand";
 import {
   baseTemplate,
   callout,
@@ -15,7 +15,7 @@ import {
   strong,
 } from "./base.layout";
 
-export const verificationEmail = (url: string, brand: EmailBrand = chaiAuthBrand()) =>
+export const verificationEmail = (url: string, brand: EmailBrand = zenAuthBrand()) =>
   baseTemplate(
     "Verify your email address",
     [
@@ -33,16 +33,16 @@ export const magicLinkEmail = (url: string) =>
   baseTemplate(
     "Your sign-in link",
     [
-      heading("Sign in to ChaiAuth"),
+      heading("Sign in to ZenAuth"),
       paragraph(`Use the button below to sign in. The link works once and expires in ${strong("15 minutes")}.`),
       ctaButton(url, "Sign in"),
       fallbackLink(url),
       smallPrint("Didn't ask for this? Ignore this email. Nobody can sign in without access to it."),
     ].join(""),
-    "Your one-time sign-in link for ChaiAuth.",
+    "Your one-time sign-in link for ZenAuth.",
   );
 
-export const resetPasswordEmail = (url: string, brand: EmailBrand = chaiAuthBrand()) =>
+export const resetPasswordEmail = (url: string, brand: EmailBrand = zenAuthBrand()) =>
   baseTemplate(
     "Reset your password",
     [
@@ -58,7 +58,7 @@ export const resetPasswordEmail = (url: string, brand: EmailBrand = chaiAuthBran
     brand,
   );
 
-export const welcomeEmail = (name: string, url: string, brand: EmailBrand = chaiAuthBrand()) =>
+export const welcomeEmail = (name: string, url: string, brand: EmailBrand = zenAuthBrand()) =>
   baseTemplate(
     `Welcome to ${brand.name}`,
     [
@@ -75,7 +75,7 @@ export const welcomeEmail = (name: string, url: string, brand: EmailBrand = chai
     brand,
   );
 
-export const passwordChangedEmail = (brand: EmailBrand = chaiAuthBrand()) =>
+export const passwordChangedEmail = (brand: EmailBrand = zenAuthBrand()) =>
   baseTemplate(
     "Your password was changed",
     [
@@ -97,14 +97,14 @@ export const developerAppRegisteredEmail = (appName: string, clientId: string) =
     [
       statusTile("success", "&#10003;"),
       heading("Your app is registered"),
-      paragraph("A new application was added to your ChaiAuth developer account.", 20),
+      paragraph("A new application was added to your ZenAuth developer account.", 20),
       infoCard(labeledValue("App name", appName) + `<p class="e-subtle" style="margin: 0 0 4px 0; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8C7E6E;">Client ID</p>${codeChip(clientId)}`),
       callout("info", "Keep your client secret private. Never put it in frontend code or a public repository."),
     ].join(""),
-    "Confirmation of your new ChaiAuth application.",
+    "Confirmation of your new ZenAuth application.",
   );
 
-export const otpEmail = (otp: string, brand: EmailBrand = chaiAuthBrand()) =>
+export const otpEmail = (otp: string, brand: EmailBrand = zenAuthBrand()) =>
   baseTemplate(
     "Your login code",
     [
@@ -133,7 +133,7 @@ export interface SuspiciousLoginDetails {
 
 export const suspiciousLoginEmail = (
   { device, location, time }: SuspiciousLoginDetails,
-  brand: EmailBrand = chaiAuthBrand(),
+  brand: EmailBrand = zenAuthBrand(),
 ) =>
   baseTemplate(
     "New sign-in to your account",

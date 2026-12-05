@@ -59,7 +59,7 @@ export const providerRedirect = async (
   const state = crypto.randomBytes(24).toString("hex");
   res.cookie(STATE_COOKIE, state, flowCookie);
 
-  // When a social login is part of an OIDC "Login with ChaiAuth" flow, remember where to resume
+  // When a social login is part of an OIDC "Login with ZenAuth" flow, remember where to resume
   const { proxy_state: proxyState } = req.query;
   if (proxyState) {
     const parsed = oidcAuthContextSchema.safeParse(safeJsonParse(proxyState));
@@ -95,7 +95,7 @@ export const providerCallback = async (
 
     const user = await providersService.loginWithProvider(req.params.provider, code);
 
-    // OIDC flow: finish the pending "Login with ChaiAuth" request
+    // OIDC flow: finish the pending "Login with ZenAuth" request
     const oidcContext = ssoProxyId ? await takeOidcContext(ssoProxyId) : null;
     if (oidcContext) {
       const result = await oidcService.createAuthorizationCode({

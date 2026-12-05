@@ -11,7 +11,7 @@ import { userRepository } from "../user.repository";
 // Accept ±2 time-steps to tolerate clock drift between the server and the user's phone
 authenticator.options = { window: 2 };
 
-const ISSUER_NAME = "ChaiAuth";
+const ISSUER_NAME = "ZenAuth";
 const BACKUP_CODE_COUNT = 10;
 const BACKUP_CODE_LENGTH = 8;
 /** A TOTP code is valid for up to (2*window+1)*30s; remember used ones slightly longer. */

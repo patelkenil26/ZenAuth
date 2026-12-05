@@ -1,5 +1,5 @@
 import { config } from "../config/env.config";
-import { chaiAuthBrand, type EmailBrand } from "./brand";
+import { zenAuthBrand, type EmailBrand } from "./brand";
 import { emailProvider } from "./email.provider";
 import {
   dataExportEmail,
@@ -22,13 +22,13 @@ const frontendUrl = (path: string, token?: string) =>
   `${config.app.frontendUrl}${path}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
 
 /**
- * Links go to the brand's own site: an app that sends its users through ChaiAuth's embedded forms
- * hosts `/verify-email` and `/reset-password` pages itself, so nothing ever shows "ChaiAuth".
+ * Links go to the brand's own site: an app that sends its users through ZenAuth's embedded forms
+ * hosts `/verify-email` and `/reset-password` pages itself, so nothing ever shows "ZenAuth".
  */
 const linkFor = (brand: EmailBrand | undefined, path: string, token: string) =>
   brand?.isApp ? `${brand.url}${path}?token=${encodeURIComponent(token)}` : frontendUrl(path, token);
 
-const nameOf = (brand?: EmailBrand) => (brand ?? chaiAuthBrand()).name;
+const nameOf = (brand?: EmailBrand) => (brand ?? zenAuthBrand()).name;
 const fromOf = (brand?: EmailBrand) => (brand?.isApp ? brand.fromName : undefined);
 
 export const emailService = {
@@ -67,14 +67,14 @@ export const emailService = {
   sendDeveloperAppRegisteredEmail: (to: string, appName: string, clientId: string) =>
     emailProvider.send({
       to,
-      subject: "Your ChaiAuth app is registered",
+      subject: "Your ZenAuth app is registered",
       html: developerAppRegisteredEmail(appName, clientId),
     }),
 
   sendMagicLinkEmail: (to: string, token: string) =>
     emailProvider.send({
       to,
-      subject: "Your ChaiAuth sign-in link",
+      subject: "Your ZenAuth sign-in link",
       html: magicLinkEmail(frontendUrl("/magic-link", token)),
     }),
 
@@ -97,7 +97,7 @@ export const emailService = {
   sendDataExportEmail: (to: string, token: string) =>
     emailProvider.send({
       to,
-      subject: "Your ChaiAuth data export is ready",
+      subject: "Your ZenAuth data export is ready",
       html: dataExportEmail(`${config.app.apiUrl}/auth/export-data/download/${encodeURIComponent(token)}`),
     }),
 };

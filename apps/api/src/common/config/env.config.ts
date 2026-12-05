@@ -34,7 +34,7 @@ const envSchema = z.object({
 
   // Email (Resend)
   RESEND_API_KEY: z.string().default(""),
-  EMAIL_FROM: z.string().default("ChaiAuth <onboarding@resend.dev>"),
+  EMAIL_FROM: z.string().default("ZenAuth <onboarding@resend.dev>"),
 
   // Social providers
   GOOGLE_CLIENT_ID: z.string().default(""),
@@ -75,7 +75,7 @@ export const config = {
   redis: { host: env.REDIS_HOST, port: env.REDIS_PORT },
   security: { encryptionKey: Buffer.from(env.DATA_ENCRYPTION_KEY, "hex") },
   webauthn: {
-    rpName: "ChaiAuth",
+    rpName: "ZenAuth",
     // Relying-party id is the frontend hostname (e.g. localhost, auth.example.com)
     rpId: new URL(env.FRONTEND_URL).hostname,
     origin: new URL(env.FRONTEND_URL).origin,

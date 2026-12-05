@@ -22,7 +22,7 @@ const originOf = (value: string | null | undefined): string | null => {
 /**
  * Answers the CORS preflight. A preflight carries no data and no credentials, so it can be answered
  * for any origin; the real check happens on the POST itself (see `embeddedOriginGuard`).
- * ChaiAuth's own frontend (the allow-listed, credentialed origins) keeps using the normal CORS.
+ * ZenAuth's own frontend (the allow-listed, credentialed origins) keeps using the normal CORS.
  */
 export const embeddedPreflight: RequestHandler = (req, res, next) => {
   const origin = req.headers.origin;
@@ -41,7 +41,7 @@ export const embeddedPreflight: RequestHandler = (req, res, next) => {
 /** Lets the POST through only when it comes from the app's registered Application URL origin. */
 export const embeddedOriginGuard: RequestHandler = async (req, res, next) => {
   const origin = req.headers.origin;
-  // No Origin: not a browser cross-origin call (curl, server-to-server). ChaiAuth's own frontend: normal CORS.
+  // No Origin: not a browser cross-origin call (curl, server-to-server). ZenAuth's own frontend: normal CORS.
   if (!origin || config.app.allowedOrigins.includes(origin)) return next();
 
   const clientId = typeof req.body?.client_id === "string" ? req.body.client_id : "";
@@ -50,7 +50,7 @@ export const embeddedOriginGuard: RequestHandler = async (req, res, next) => {
   if (!client || originOf(client.applicationUrl) !== origin) {
     return next(
       ApiError.forbidden(
-        "This origin is not allowed to sign in to this application. Set the app's Application URL to this site in the ChaiAuth developer console.",
+        "This origin is not allowed to sign in to this application. Set the app's Application URL to this site in the ZenAuth developer console.",
       ),
     );
   }

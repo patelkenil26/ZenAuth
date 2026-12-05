@@ -1,13 +1,12 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
 import { constructMetadata } from "@/config/site";
-import { PageHero, Section } from "@/features/marketing/components/blocks";
+import { CheckList, CtaBanner, PageHero, Section, Split } from "@/features/marketing/components/blocks";
 import { Reveal } from "@/features/marketing/components/Reveal";
-import { SpotlightCard } from "@/features/marketing/components/SpotlightCard";
+import { StackVisual } from "@/features/marketing/components/visuals";
 
 export const metadata = constructMetadata({
   title: "Pricing",
-  description: "Simple pricing for ChaiAuth. Start free and grow when you need to.",
+  description: "Simple pricing for ZenAuth. Start free and grow when you need to.",
 });
 
 // NOTE: placeholder plans and numbers; update before launch.
@@ -45,44 +44,41 @@ export default function PricingPage() {
   return (
     <>
       <PageHero
-        eyebrow="Pricing"
-        title={<>Simple pricing, <span className="ca-text-chai">no surprises</span></>}
-        subtitle="Start free. Upgrade when you grow."
+        title={<>Simple pricing, <span className="ca-text-brand">no surprises</span></>}
+        subtitle="Start free. Plans are still being finalised, so paid prices may change."
       />
-      <Section>
-        <div className="grid items-stretch gap-5 md:grid-cols-3">
+      <section className="mk-wrap pb-16">
+        <div className="grid items-stretch gap-5 lg:grid-cols-3">
           {plans.map((p, i) => (
             <Reveal key={p.name} delay={i * 80}>
-              <SpotlightCard className={`flex h-full flex-col rounded-2xl p-7 ${p.highlight ? "ca-glow-border" : ""}`}>
-                {p.highlight && (
-                  <span className="absolute right-6 top-6 rounded-full bg-primary/15 px-3 py-1 text-[0.7rem] font-semibold text-[var(--chai-soft)] ring-1 ring-primary/30">
-                    Most popular
-                  </span>
-                )}
-                <h3 className="text-lg font-semibold text-foreground">{p.name}</h3>
-                <div className="mt-5 flex items-baseline gap-2">
-                  <span className={`font-display text-4xl font-bold ${p.highlight ? "ca-text-chai" : "text-foreground"}`}>{p.price}</span>
+              <div className={`mk-card mk-lift flex h-full flex-col p-8 ${p.highlight ? "!border-primary ring-4 ring-primary/10" : ""}`}>
+                <div className="flex min-h-9 items-center justify-between gap-3">
+                  <h2 className="text-lg font-semibold text-foreground">{p.name}</h2>
+                  {p.highlight && <span className="mk-chip !text-primary">Recommended</span>}
+                </div>
+                <div className="mt-6 flex flex-col gap-1">
+                  <span className="font-display text-5xl font-bold tracking-tight text-foreground">{p.price}</span>
                   <span className="text-sm text-muted-foreground">{p.note}</span>
                 </div>
-                <div className="ca-line-h my-6" />
-                <ul className="flex-1 space-y-3.5 text-sm text-text-soft">
-                  {p.items.map((item) => (
-                    <li key={item} className="flex items-start gap-3">
-                      <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/15 text-primary">
-                        <Check className="h-3 w-3" />
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
                 <Link href={p.href} className={`ca-btn mt-8 ${p.highlight ? "ca-btn-primary" : "ca-btn-ghost"}`}>
                   {p.cta}
                 </Link>
-              </SpotlightCard>
+                <div className="ca-line-h my-8" />
+                <CheckList items={p.items} />
+              </div>
             </Reveal>
           ))}
         </div>
+      </section>
+      <Section band>
+        <Split
+          title="Or run it yourself"
+          text="ZenAuth is built to be self-hosted. Bring a server, and the repository sets up the app, Postgres and Redis."
+          points={["Docker Compose and Caddy files included", "Your own signing keys and database"]}
+          visual={<StackVisual />}
+        />
       </Section>
+      <CtaBanner />
     </>
   );
 }

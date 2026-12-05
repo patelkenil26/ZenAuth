@@ -5,7 +5,7 @@ export type OAuthApp = {
   applicationUrl?: string;
   redirectUris: string[];
   allowedIdps: string[];
-  /** Email branding: emails sent from this app's own forms use these instead of ChaiAuth's. */
+  /** Email branding: emails sent from this app's own forms use these instead of ZenAuth's. */
   logoUrl?: string;
   brandColor?: string;
   emailFromName?: string;

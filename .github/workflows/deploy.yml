@@ -143,7 +143,7 @@ jobs:
           SERVER_IP: ${{ vars.SERVER_IP }}
           SSH_USER: ${{ vars.SSH_USER || 'ubuntu' }}
           DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
-          # "true" only on a dedicated VM where ChaiAuth must run its own Caddy on ports 80/443
+          # "true" only on a dedicated VM where ZenAuth must run its own Caddy on ports 80/443
           BUNDLED_CADDY: ${{ vars.BUNDLED_CADDY || 'false' }}
         run: |
           mkdir -p ~/.ssh

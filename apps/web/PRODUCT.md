@@ -11,11 +11,11 @@ web
 Two audiences, in this order:
 
 1. **Developers** adding sign-in to their own apps. They register an app in the developer console, point an OIDC library at the discovery URL, and read the docs and API reference.
-2. **Their end users**, who meet ChaiAuth's login, registration, consent ("Login with ChaiAuth"), email verification, password reset, security (MFA, passkeys) and sessions screens.
+2. **Their end users**, who meet ZenAuth's login, registration, consent ("Login with ZenAuth"), email verification, password reset, security (MFA, passkeys) and sessions screens.
 
 ## Product Purpose
 
-ChaiAuth is an OpenID Connect identity provider. It handles credentials, sessions, MFA, social login and passkeys, and it acts as an OIDC provider other apps can sign users in with. A developer console manages apps, callback URLs and API keys. Success means a developer gets from zero to working sign-in quickly, and their users trust the screens they land on.
+ZenAuth is an OpenID Connect identity provider. It handles credentials, sessions, MFA, social login and passkeys, and it acts as an OIDC provider other apps can sign users in with. A developer console manages apps, callback URLs and API keys. Success means a developer gets from zero to working sign-in quickly, and their users trust the screens they land on.
 
 ## Positioning
 
@@ -36,7 +36,7 @@ A simple, self-hostable OIDC provider. The whole system runs from this monorepo 
 
 ## Brand Commitments
 
-- Name: ChaiAuth. The chai theme is established in the code: a warm cream/amber palette, "feels warm, and stays secure" hero copy, Manrope and Sora type. (Inferred from the repository; confirm before treating any specific colour or font as binding.)
+- Name: ZenAuth. The visual theme is established in the code: a warm cream/amber palette, "feels warm, and stays secure" hero copy, Manrope and Sora type. (Inferred from the repository; confirm before treating any specific colour or font as binding.)
 
 ## Evidence on Hand
 

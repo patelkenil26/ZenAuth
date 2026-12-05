@@ -31,7 +31,7 @@ const router = Router();
 router.get("/.well-known/openid-configuration", controller.getOpenIdConfiguration);
 router.get("/.well-known/jwks.json", controller.getJwks);
 
-// ── Developer portal (register & manage "Login with ChaiAuth" apps) ──
+// ── Developer portal (register & manage "Login with ZenAuth" apps) ──
 router.post(
   "/admin/register-client",
   authenticate,

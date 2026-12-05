@@ -213,7 +213,7 @@ export const oidcService = {
 
   /**
    * Sign-up from an app's own form. The verification email goes out as the APP (its name, logo and a link
-   * to its own site), so the user never sees ChaiAuth. Verification still happens before the first login.
+   * to its own site), so the user never sees ZenAuth. Verification still happens before the first login.
    */
   async registerEmbedded(input: EmbeddedRegisterInput) {
     const client = await requireClient(input.client_id);

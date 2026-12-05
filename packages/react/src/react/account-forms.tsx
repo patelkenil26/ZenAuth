@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Field, PasswordField, cssVariables, cx, errorMessage, useTurnstile, type SignInFormAppearance } from "./form-utils";
-import { useChaiAuth } from "./provider";
-import { useChaiAuthStyles } from "./styles";
+import { useZenAuth } from "./provider";
+import { useZenAuthStyles } from "./styles";
 
 interface CommonProps {
   title?: ReactNode;
@@ -21,22 +21,22 @@ function Shell({
 }: CommonProps & { kind: string; children: ReactNode }) {
   const cls = appearance?.classNames ?? {};
   return (
-    <div className={cx("chaiauth-form", cls.root)} style={cssVariables(appearance?.variables)} data-chaiauth={kind}>
+    <div className={cx("zenauth-form", cls.root)} style={cssVariables(appearance?.variables)} data-zenauth={kind}>
       {(title || subtitle) && (
         <header>
-          {title && <h2 className={cx("chaiauth-form-title", cls.title)}>{title}</h2>}
-          {subtitle && <p className={cx("chaiauth-form-subtitle", cls.subtitle)}>{subtitle}</p>}
+          {title && <h2 className={cx("zenauth-form-title", cls.title)}>{title}</h2>}
+          {subtitle && <p className={cx("zenauth-form-subtitle", cls.subtitle)}>{subtitle}</p>}
         </header>
       )}
       {children}
-      {footer && <div className="chaiauth-form-footer">{footer}</div>}
+      {footer && <div className="zenauth-form-footer">{footer}</div>}
     </div>
   );
 }
 
 // ── Forgot password ─────────────────────────────────────────
 export interface ForgotPasswordFormProps extends CommonProps {
-  /** Cloudflare Turnstile site key. ChaiAuth requires the anti-bot check for emails it sends. */
+  /** Cloudflare Turnstile site key. ZenAuth requires the anti-bot check for emails it sends. */
   turnstileSiteKey?: string;
   submitLabel?: string;
 }
@@ -53,8 +53,8 @@ export function ForgotPasswordForm({
   footer,
   appearance,
 }: ForgotPasswordFormProps) {
-  useChaiAuthStyles();
-  const { forgotPassword } = useChaiAuth();
+  useZenAuthStyles();
+  const { forgotPassword } = useZenAuth();
   const errorId = useId();
   const cls = appearance?.classNames ?? {};
   const captcha = useTurnstile(turnstileSiteKey);
@@ -82,7 +82,7 @@ export function ForgotPasswordForm({
   if (done) {
     return (
       <Shell title="Check your email" footer={footer} appearance={appearance} kind="forgot-password-done">
-        <p role="status" className={cx("chaiauth-notice", cls.success)}>
+        <p role="status" className={cx("zenauth-notice", cls.success)}>
           {done}
         </p>
       </Shell>
@@ -102,15 +102,15 @@ export function ForgotPasswordForm({
           describedBy={error ? errorId : undefined}
           appearance={appearance}
         />
-        {needsCaptcha && <div ref={captcha.ref} className="chaiauth-captcha" />}
+        {needsCaptcha && <div ref={captcha.ref} className="zenauth-captcha" />}
         {(error || captcha.failed) && (
-          <p id={errorId} role="alert" className={cx("chaiauth-error", cls.error)}>
+          <p id={errorId} role="alert" className={cx("zenauth-error", cls.error)}>
             {error ?? captcha.failed}
           </p>
         )}
         <button
           type="submit"
-          className={cx("chaiauth-submit", cls.button)}
+          className={cx("zenauth-submit", cls.button)}
           disabled={pending || !email || (needsCaptcha && !captcha.token)}
         >
           {pending ? "Sending…" : submitLabel}
@@ -142,8 +142,8 @@ export function ResetPasswordForm({
   successFooter,
   appearance,
 }: ResetPasswordFormProps) {
-  useChaiAuthStyles();
-  const { resetPassword } = useChaiAuth();
+  useZenAuthStyles();
+  const { resetPassword } = useZenAuth();
   const errorId = useId();
   const cls = appearance?.classNames ?? {};
 
@@ -156,7 +156,7 @@ export function ResetPasswordForm({
   if (!token) {
     return (
       <Shell title="This link is not valid" footer={footer} appearance={appearance} kind="reset-password-invalid">
-        <p role="alert" className={cx("chaiauth-error", cls.error)}>
+        <p role="alert" className={cx("zenauth-error", cls.error)}>
           The reset link is missing its token. Request a new one and use the link from the latest email.
         </p>
       </Shell>
@@ -183,7 +183,7 @@ export function ResetPasswordForm({
   if (done) {
     return (
       <Shell title="Password updated" footer={successFooter ?? footer} appearance={appearance} kind="reset-password-done">
-        <p role="status" className={cx("chaiauth-notice", cls.success)}>
+        <p role="status" className={cx("zenauth-notice", cls.success)}>
           {done}
         </p>
       </Shell>
@@ -210,13 +210,13 @@ export function ResetPasswordForm({
           appearance={appearance}
         />
         {(error || mismatch) && (
-          <p id={errorId} role="alert" className={cx("chaiauth-error", cls.error)}>
+          <p id={errorId} role="alert" className={cx("zenauth-error", cls.error)}>
             {error ?? "The two passwords do not match."}
           </p>
         )}
         <button
           type="submit"
-          className={cx("chaiauth-submit", cls.button)}
+          className={cx("zenauth-submit", cls.button)}
           disabled={pending || !password || password !== confirm}
         >
           {pending ? "Updating…" : submitLabel}
@@ -238,8 +238,8 @@ export interface VerifyEmailProps extends CommonProps {
 
 /** Confirms the email address. Render it on the page your verification links open (`/verify-email?token=…`). */
 export function VerifyEmail({ token, onVerified, title, footer, successFooter, appearance }: VerifyEmailProps) {
-  useChaiAuthStyles();
-  const { verifyEmail } = useChaiAuth();
+  useZenAuthStyles();
+  const { verifyEmail } = useZenAuth();
   const cls = appearance?.classNames ?? {};
   const [state, setState] = useState<{ status: "verifying" | "done" | "error"; message?: string }>({
     status: token ? "verifying" : "error",
@@ -263,7 +263,7 @@ export function VerifyEmail({ token, onVerified, title, footer, successFooter, a
   if (state.status === "verifying") {
     return (
       <Shell title={title ?? "Verifying your email…"} appearance={appearance} kind="verify-email">
-        <p role="status" className={cx("chaiauth-notice", cls.success)}>
+        <p role="status" className={cx("zenauth-notice", cls.success)}>
           Just a moment.
         </p>
       </Shell>
@@ -272,7 +272,7 @@ export function VerifyEmail({ token, onVerified, title, footer, successFooter, a
   if (state.status === "done") {
     return (
       <Shell title={title ?? "Email verified"} footer={successFooter ?? footer} appearance={appearance} kind="verify-email-done">
-        <p role="status" className={cx("chaiauth-notice", cls.success)}>
+        <p role="status" className={cx("zenauth-notice", cls.success)}>
           {state.message}
         </p>
       </Shell>
@@ -280,7 +280,7 @@ export function VerifyEmail({ token, onVerified, title, footer, successFooter, a
   }
   return (
     <Shell title={title ?? "We could not verify your email"} footer={footer} appearance={appearance} kind="verify-email-error">
-      <p role="alert" className={cx("chaiauth-error", cls.error)}>
+      <p role="alert" className={cx("zenauth-error", cls.error)}>
         {state.message}
       </p>
     </Shell>

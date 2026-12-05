@@ -1,8 +1,8 @@
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import type { AuthContext, SignInResult } from "../core/client";
 import { Field, PasswordField, cssVariables, cx, errorMessage, type SignInFormAppearance } from "./form-utils";
-import { useChaiAuth } from "./provider";
-import { useChaiAuthStyles } from "./styles";
+import { useZenAuth } from "./provider";
+import { useZenAuthStyles } from "./styles";
 
 export type { SignInFormAppearance } from "./form-utils";
 
@@ -16,7 +16,7 @@ export interface SignInFormProps {
    * Called on every attempt; the server must remember the matching state/verifier (e.g. in a signed cookie).
    */
   getAuthContext?: () => Promise<AuthContext>;
-  /** Social providers to offer. Must be enabled for your app in ChaiAuth. Example: `["google"]`. */
+  /** Social providers to offer. Must be enabled for your app in ZenAuth. Example: `["google"]`. */
   providers?: string[];
   /** Offer "Email me a sign-in code" as a passwordless alternative to the password. */
   emailCode?: boolean;
@@ -51,8 +51,8 @@ export function SignInForm({
   footer,
   appearance,
 }: SignInFormProps) {
-  useChaiAuthStyles();
-  const { signInWithPassword, signInWithEmailCode, sendEmailCode, verifyMfa, signInWithProvider } = useChaiAuth();
+  useZenAuthStyles();
+  const { signInWithPassword, signInWithEmailCode, sendEmailCode, verifyMfa, signInWithProvider } = useZenAuth();
   const errorId = useId();
   const cls = appearance?.classNames ?? {};
   const backend = Boolean(getAuthContext);
@@ -152,12 +152,12 @@ export function SignInForm({
   };
 
   const errorBlock = error && (
-    <p id={errorId} role="alert" className={cx("chaiauth-error", cls.error)}>
+    <p id={errorId} role="alert" className={cx("zenauth-error", cls.error)}>
       {error}
     </p>
   );
   const noticeBlock = notice && (
-    <p role="status" className={cx("chaiauth-notice", cls.success)}>
+    <p role="status" className={cx("zenauth-notice", cls.success)}>
       {notice}
     </p>
   );
@@ -166,10 +166,10 @@ export function SignInForm({
   // ── Two-factor step ──────────────────────────────────────
   if (step === "mfa") {
     return (
-      <div className={cx("chaiauth-form", cls.root)} style={cssVariables(appearance?.variables)} data-chaiauth="sign-in-mfa">
+      <div className={cx("zenauth-form", cls.root)} style={cssVariables(appearance?.variables)} data-zenauth="sign-in-mfa">
         <header>
-          <h2 className={cx("chaiauth-form-title", cls.title)}>Two-step verification</h2>
-          <p className={cx("chaiauth-form-subtitle", cls.subtitle)}>
+          <h2 className={cx("zenauth-form-title", cls.title)}>Two-step verification</h2>
+          <p className={cx("zenauth-form-subtitle", cls.subtitle)}>
             Enter the 6-digit code from your authenticator app, or one of your 8-character backup codes.
           </p>
         </header>
@@ -186,10 +186,10 @@ export function SignInForm({
             autoFocus
           />
           {errorBlock}
-          <button type="submit" className={cx("chaiauth-submit", cls.button)} disabled={busy || code.trim().length < 6}>
+          <button type="submit" className={cx("zenauth-submit", cls.button)} disabled={busy || code.trim().length < 6}>
             {busy ? "Verifying…" : "Verify"}
           </button>
-          <button type="button" className={cx("chaiauth-link", cls.link)} onClick={back}>
+          <button type="button" className={cx("zenauth-link", cls.link)} onClick={back}>
             Back to sign in
           </button>
         </form>
@@ -200,10 +200,10 @@ export function SignInForm({
   // ── Emailed code step ────────────────────────────────────
   if (step === "code") {
     return (
-      <div className={cx("chaiauth-form", cls.root)} style={cssVariables(appearance?.variables)} data-chaiauth="sign-in-code">
+      <div className={cx("zenauth-form", cls.root)} style={cssVariables(appearance?.variables)} data-zenauth="sign-in-code">
         <header>
-          <h2 className={cx("chaiauth-form-title", cls.title)}>Check your email</h2>
-          <p className={cx("chaiauth-form-subtitle", cls.subtitle)}>Enter the 6-digit code we sent you.</p>
+          <h2 className={cx("zenauth-form-title", cls.title)}>Check your email</h2>
+          <p className={cx("zenauth-form-subtitle", cls.subtitle)}>Enter the 6-digit code we sent you.</p>
         </header>
         <form onSubmit={submitCode} noValidate>
           <Field
@@ -219,14 +219,14 @@ export function SignInForm({
           />
           {noticeBlock}
           {errorBlock}
-          <button type="submit" className={cx("chaiauth-submit", cls.button)} disabled={busy || code.length !== 6}>
+          <button type="submit" className={cx("zenauth-submit", cls.button)} disabled={busy || code.length !== 6}>
             {busy ? "Signing in…" : "Sign in"}
           </button>
-          <div className="chaiauth-row">
-            <button type="button" className={cx("chaiauth-link", cls.link)} disabled={busy} onClick={() => requestCode()}>
+          <div className="zenauth-row">
+            <button type="button" className={cx("zenauth-link", cls.link)} disabled={busy} onClick={() => requestCode()}>
               Resend code
             </button>
-            <button type="button" className={cx("chaiauth-link", cls.link)} onClick={back}>
+            <button type="button" className={cx("zenauth-link", cls.link)} onClick={back}>
               Use a different method
             </button>
           </div>
@@ -238,22 +238,22 @@ export function SignInForm({
   // ── Credentials step ─────────────────────────────────────
   const passwordless = mode === "code";
   return (
-    <div className={cx("chaiauth-form", cls.root)} style={cssVariables(appearance?.variables)} data-chaiauth="sign-in">
+    <div className={cx("zenauth-form", cls.root)} style={cssVariables(appearance?.variables)} data-zenauth="sign-in">
       {(title || subtitle) && (
         <header>
-          {title && <h2 className={cx("chaiauth-form-title", cls.title)}>{title}</h2>}
-          {subtitle && <p className={cx("chaiauth-form-subtitle", cls.subtitle)}>{subtitle}</p>}
+          {title && <h2 className={cx("zenauth-form-title", cls.title)}>{title}</h2>}
+          {subtitle && <p className={cx("zenauth-form-subtitle", cls.subtitle)}>{subtitle}</p>}
         </header>
       )}
 
       {providers.length > 0 && (
         <>
-          <div className="chaiauth-providers">
+          <div className="zenauth-providers">
             {providers.map((p) => (
               <button
                 key={p}
                 type="button"
-                className={cx("chaiauth-provider", cls.providerButton)}
+                className={cx("zenauth-provider", cls.providerButton)}
                 disabled={busy}
                 onClick={() => social(p)}
               >
@@ -261,7 +261,7 @@ export function SignInForm({
               </button>
             ))}
           </div>
-          <div className={cx("chaiauth-divider", cls.divider)} role="separator">
+          <div className={cx("zenauth-divider", cls.divider)} role="separator">
             <span>or</span>
           </div>
         </>
@@ -286,7 +286,7 @@ export function SignInForm({
             appearance={appearance}
             aside={
               forgotPasswordHref && (
-                <a href={forgotPasswordHref} className={cx("chaiauth-link", cls.link)}>
+                <a href={forgotPasswordHref} className={cx("zenauth-link", cls.link)}>
                   Forgot password?
                 </a>
               )
@@ -298,7 +298,7 @@ export function SignInForm({
 
         <button
           type="submit"
-          className={cx("chaiauth-submit", cls.button)}
+          className={cx("zenauth-submit", cls.button)}
           disabled={busy || !identifier || (!passwordless && !password)}
         >
           {busy ? (passwordless ? "Sending…" : "Signing in…") : passwordless ? "Email me a code" : submitLabel}
@@ -307,7 +307,7 @@ export function SignInForm({
         {emailCode && (
           <button
             type="button"
-            className={cx("chaiauth-link", cls.link)}
+            className={cx("zenauth-link", cls.link)}
             onClick={() => {
               setMode(passwordless ? "password" : "code");
               setError(null);
@@ -318,7 +318,7 @@ export function SignInForm({
         )}
       </form>
 
-      {footer && <div className="chaiauth-form-footer">{footer}</div>}
+      {footer && <div className="zenauth-form-footer">{footer}</div>}
     </div>
   );
 }

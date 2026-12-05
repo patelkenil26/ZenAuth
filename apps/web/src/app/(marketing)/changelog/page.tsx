@@ -1,10 +1,10 @@
 import { constructMetadata } from "@/config/site";
-import { PageHero, Section } from "@/features/marketing/components/blocks";
+import { CheckList, CtaBanner, PageHero, Section } from "@/features/marketing/components/blocks";
 import { Reveal } from "@/features/marketing/components/Reveal";
 
 export const metadata = constructMetadata({
   title: "Changelog",
-  description: "What is new in ChaiAuth.",
+  description: "What is new in ZenAuth.",
 });
 
 const entries = [
@@ -14,7 +14,7 @@ const entries = [
     items: [
       "Magic links: one-time email sign-in, MFA still enforced",
       "Application API keys and a server API",
-      "@chaiauth/react SDK with <SignIn /> and <UserButton />",
+      "@zenauth/react SDK with <SignIn /> and <UserButton />",
     ],
   },
   {
@@ -38,31 +38,28 @@ export default function ChangelogPage() {
   return (
     <>
       <PageHero
-        eyebrow="Changelog"
-        title={<>What&apos;s <span className="ca-text-chai">new</span></>}
-        subtitle="Product updates and improvements."
+        title={<>What&apos;s <span className="ca-text-brand">new</span></>}
+        subtitle="Product updates and improvements to ZenAuth, newest first."
       />
-      <Section>
-        <ol className="relative mx-auto max-w-3xl space-y-6 pl-8 sm:pl-10">
-          <span className="absolute bottom-2 left-[0.55rem] top-2 w-px bg-gradient-to-b from-[var(--chai-mid)] via-border to-transparent sm:left-[0.8rem]" />
+      <Section band>
+        <ol className="space-y-5">
           {entries.map((e, i) => (
-            <Reveal as="li" key={e.version} delay={i * 80} className="relative">
-              <span className="absolute -left-8 top-7 grid h-4 w-4 place-items-center rounded-full border border-primary/60 bg-background sm:-left-10">
-                <span className={`h-1.5 w-1.5 rounded-full bg-primary ${i === 0 ? "ca-pulse" : ""}`} />
-              </span>
-              <div className="ca-glass rounded-2xl p-6 transition-colors hover:border-primary/40">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h2 className="text-lg font-semibold text-foreground">{e.version}</h2>
-                  <span className="ca-soon">{e.tag}</span>
-                </div>
-                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-text-soft marker:text-primary">
-                  {e.items.map((item) => <li key={item}>{item}</li>)}
-                </ul>
+            <Reveal as="li" key={e.version} delay={i * 60} className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_2.4fr] lg:gap-10">
+              <div className="lg:pt-7">
+                <span className="mk-chip">
+                  {i === 0 && <span className="ca-pulse h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />}
+                  {e.tag}
+                </span>
+              </div>
+              <div className="mk-card mk-lift p-6 sm:p-8">
+                <h2 className="text-xl font-semibold text-foreground">{e.version}</h2>
+                <div className="mt-5"><CheckList items={e.items} /></div>
               </div>
             </Reveal>
           ))}
         </ol>
       </Section>
+      <CtaBanner />
     </>
   );
 }

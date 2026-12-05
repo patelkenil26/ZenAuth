@@ -69,7 +69,7 @@ export function EditAppModal({ app, onClose, onUpdate }: EditAppModalProps) {
               <label className="text-[0.8rem] font-medium text-text-soft block">Email branding</label>
               <p className="mt-1 text-[0.75rem] text-muted-foreground">
                 Emails sent from your own forms (verify email, reset password, sign-in codes, new-device alerts) go out
-                under your app&apos;s name, never ChaiAuth&apos;s. Needs the Application URL above.
+                under your app&apos;s name, never ZenAuth&apos;s. Needs the Application URL above.
               </p>
             </div>
             <div className="space-y-1.5">
