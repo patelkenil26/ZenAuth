@@ -25,7 +25,7 @@ function OrganizationItem({ clientId, org }: { clientId: string; org: Organizati
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex w-full items-center justify-between gap-3 p-3 text-left">
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium text-foreground">{org.name}</span>
-          <span className="block truncate text-xs text-muted-foreground">{org.slug} · {org.members} members</span>
+          <span className="block truncate text-xs text-muted-foreground">{org.slug} · {org.members} member{org.members === 1 ? "" : "s"}</span>
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
       </button>

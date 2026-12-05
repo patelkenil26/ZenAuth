@@ -72,6 +72,14 @@ and React + Node SDKs to add "Login with ZenAuth" to any app.
 - **Security activity** timeline and new-device sign-in alerts
 - **Data control**: export your data or delete your account
 
+### Platform
+- **Single logout** (OpenID RP-Initiated Logout) with an exact allowlist of return URLs
+- **Per-app roles** in the `role` claim, and blocking a user from one app
+- **Organizations**: teams, email invitations and owner / admin / member roles, in the `orgs` claim
+- **Signed webhooks** for `user.created`, `user.login` and `user.deleted`, with retries and a delivery log
+- **Developer console**: users, sign-in analytics, organizations and webhooks per app
+- **App branding** (logo and colour) on the sign-in, consent, logout and invitation screens
+
 ## Screenshots
 
 | Sign in | Create account |
@@ -264,6 +272,18 @@ const zenauth = createZenAuth({
 });
 
 const { userId } = await zenauth.verifyToken(getBearerToken(req.headers.authorization));
+```
+
+### Next.js: [`@zenauth/nextjs`](packages/nextjs/README.md)
+
+Server-side sign-in for the App Router: auth routes, an encrypted session cookie, route protection in
+`proxy.ts` and the `auth()` / `requireAuth()` helpers.
+
+```ts
+export const zenauth = createZenAuth();                              // lib/zenauth.ts
+export const { GET } = zenauth.handlers;                             // app/api/auth/[zenauth]/route.ts
+export const proxy = zenauth.proxy({ protect: ["/dashboard"] });     // proxy.ts
+const { user } = await zenauth.requireAuth({ role: "admin" });       // any server component
 ```
 
 ### Any OpenID Connect library

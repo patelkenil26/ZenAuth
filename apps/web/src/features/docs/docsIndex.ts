@@ -1,6 +1,6 @@
 /** Docs metadata and the search index. Update DOCS_UPDATED whenever the docs change. */
 export const DOCS_VERSION = "v1";
-export const DOCS_UPDATED = "Nov 19, 2026";
+export const DOCS_UPDATED = "Dec 5, 2026";
 
 export type SearchEntry = {
   /** Docs page this entry lives on (a NAV id). */
@@ -31,6 +31,11 @@ export const SEARCH_INDEX: SearchEntry[] = [
   { page: "react-sdk", anchor: "sdk-provider", group: "Integrate", title: "Wrap your app in the provider", text: "ZenAuthProvider clientId redirectUri issuer providers.tsx" },
   { page: "react-sdk", anchor: "sdk-usage", group: "Integrate", title: "Use the SDK in a component", text: "header sign in sign out user hook button" },
 
+  { page: "nextjs-sdk", group: "Integrate", title: "Next.js SDK", text: "@zenauth/nextjs app router proxy middleware requireAuth auth server components cookie session" },
+  { page: "logout", group: "Platform", title: "Logout", text: "sign out end_session_endpoint post_logout_redirect_uri id_token_hint" },
+  { page: "roles", group: "Platform", title: "Roles & blocking", text: "role claim admin member block user default rbac" },
+  { page: "organizations", group: "Platform", title: "Organizations", text: "teams members invite invitation orgs scope claim v1/organizations" },
+  { page: "webhooks", group: "Platform", title: "Webhooks", text: "events user.created user.login user.deleted signature secret retry verifyWebhook" },
   { page: "embedded-sign-in", group: "Integrate", title: "Embedded sign-in forms", text: "clerk form your own page theme sign in sign up two-factor mfa passwordless email code social turnstile appearance variables classNames application url origin" },
   { page: "embedded-sign-in", anchor: "embedded-form", group: "Integrate", title: "Drop in the sign-in form", text: "login.tsx SignIn SignUp component" },
   { page: "embedded-sign-in", anchor: "embedded-backend-mode", group: "Integrate", title: "Keep the client secret on your server", text: "getAuthContext backend mode pkce verifier one-time code public client" },

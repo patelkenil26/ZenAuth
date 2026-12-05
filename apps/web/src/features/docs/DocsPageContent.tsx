@@ -1,5 +1,6 @@
 "use client";
 
+import { platformGuides } from "./platformDocs";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -29,8 +30,18 @@ const NAV = [
       { id: "authorization-flow", label: "Authorization flow" },
       { id: "token-exchange", label: "Token exchange" },
       { id: "react-sdk", label: "React SDK" },
+      { id: "nextjs-sdk", label: "Next.js SDK" },
       { id: "embedded-sign-in", label: "Embedded sign-in forms" },
       { id: "branded-emails", label: "Branded emails" },
+    ],
+  },
+  {
+    group: "Platform",
+    items: [
+      { id: "logout", label: "Logout" },
+      { id: "roles", label: "Roles & blocking" },
+      { id: "organizations", label: "Organizations" },
+      { id: "webhooks", label: "Webhooks" },
     ],
   },
   {
@@ -679,6 +690,19 @@ Retry-After: 42
           </Callout>
           </Page>
 
+          {platformGuides(backendHost).map((guide) => (
+            <Page key={guide.id} id={guide.id} active={page}>
+              <H2 id={guide.id} sub={guide.sub}>{guide.title}</H2>
+              {guide.blocks.map((block, i) => (
+                <div key={i} className="mt-6 space-y-4">
+                  {block.heading && <H3 id={`${guide.id}-${i}`}>{block.heading}</H3>}
+                  {block.text && <p className="text-sm leading-7 text-muted-foreground">{block.text}</p>}
+                  {block.code && <CodeBlock label={block.label!} code={block.code} />}
+                </div>
+              ))}
+            </Page>
+          ))}
+
           <Page id="endpoints" active={page}>
           <H2 id="endpoints" sub={`Base URL: ${backendHost}`}>Endpoints</H2>
           <Reveal className="mt-6">
@@ -697,8 +721,11 @@ Retry-After: 42
                 ["POST", "/o/token", "Exchange a code or refresh token for tokens"],
                 ["GET", "/o/userinfo", "Read approved profile claims (Bearer token)"],
                 ["POST", "/o/revoke", "Revoke a token"],
+                ["GET", "/o/logout/context", "Used by the hosted /logout page"],
+                ["POST", "/o/logout", "End the ZenAuth session (from the hosted page)"],
                 ["GET", "/v1/users", "List users who granted your app access (API key)"],
                 ["GET", "/v1/users/:userId", "Read one user's approved claims (API key)"],
+                ["GET", "/v1/organizations", "Your app's organizations; see Organizations (API key)"],
               ].map(([method, path, desc]) => (
                 <div key={path} className="grid gap-2 p-4 transition-colors hover:bg-accent/30 sm:grid-cols-[64px_minmax(0,1.2fr)_1fr] sm:items-center sm:gap-4 sm:px-5">
                   <span className={`ca-mono w-fit rounded-md px-2 py-0.5 text-[0.7rem] font-bold ring-1 ${METHOD_STYLE[method]}`}>{method}</span>
@@ -715,12 +742,13 @@ Retry-After: 42
             Scopes &amp; claims
           </H2>
           <Reveal className="mt-6">
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {[
                 ["openid", "Required for OIDC. Returns an ID token with the sub claim."],
                 ["profile", "The user's name."],
                 ["email", "The user's email and email_verified."],
                 ["login_context", "Device, IP and approximate location of each sign-in, in the ID token."],
+                ["organizations", "The user's teams in your app and their role in each, as the orgs claim."],
               ].map(([s, d]) => (
                 <div key={s} className="ca-glass rounded-2xl p-5">
                   <code className="ca-mono rounded-md bg-primary/12 px-2 py-1 text-xs text-[var(--zen-soft)]">{s}</code>

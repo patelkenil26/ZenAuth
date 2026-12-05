@@ -1,19 +1,45 @@
-# @zenauth/node
+<p align="center">
+  <a href="https://zenauth.kenilpatel.in"><img src="https://raw.githubusercontent.com/patelkenil26/ZenAuth/main/apps/web/public/logo/zenauth-app-icon-512.png" width="72" height="72" alt="ZenAuth logo" /></a>
+</p>
 
-Server-side helpers for [ZenAuth](https://github.com). Your frontend signs users in with `@zenauth/react`, which gives it an **access token**. Your backend must never trust that token blindly. This package verifies it.
+<h1 align="center">@zenauth/node</h1>
 
-- Verifies the signature against your ZenAuth server's public keys (JWKS, cached and rotated automatically)
-- Checks issuer and expiry, accepts **RS256 only**, and (optionally) that the token was issued to **your** app
-- Fetches the user's profile (name, email) when you need it
-- Works in any Node 18+ backend: Express, Fastify, Next.js route handlers, tRPC, Hono, ...
+<p align="center">Verify ZenAuth access tokens and webhooks in any Node backend.</p>
 
-## Install
+<p align="center">
+  <a href="https://www.npmjs.com/package/@zenauth/node"><img src="https://img.shields.io/npm/v/@zenauth/node?color=ea6a20&label=npm" alt="npm version" /></a>
+  <img src="https://img.shields.io/badge/license-MIT-ea6a20" alt="MIT license" />
+  <img src="https://img.shields.io/badge/TypeScript-types%20included-3178c6" alt="TypeScript types included" />
+</p>
+
+<p align="center">
+  <a href="https://zenauth.kenilpatel.in"><b>Website</b></a> ·
+  <a href="https://zenauth.kenilpatel.in/docs"><b>Documentation</b></a> ·
+  <a href="https://zenauth.kenilpatel.in/developer"><b>Get your keys</b></a> ·
+  <a href="https://github.com/patelkenil26/ZenAuth"><b>GitHub</b></a>
+</p>
+
+[ZenAuth](https://zenauth.kenilpatel.in) is an OpenID Connect authentication service. Your frontend signs users in and gets an **access token**. Your backend must never trust that token blindly: this package verifies it.
+
+## Features
+
+| | |
+| --- | --- |
+| **Token verification** | Signature checked against your issuer's JWKS, cached and rotated |
+| **Strict by default** | RS256 only, with issuer, expiry and client ID checks |
+| **User profile** | `getUserInfo()` for name, email, role and teams |
+| **Webhooks** | `verifyWebhook()` for signed ZenAuth events |
+| **Any framework** | Express, Fastify, Hono, tRPC, Next.js route handlers |
+
+## Installation
 
 ```bash
 npm install @zenauth/node
 ```
 
-## Use
+Requires Node.js 18 or later.
+
+## Quick start
 
 Create the verifier **once** at startup so the public keys stay cached.
 
@@ -88,6 +114,24 @@ if (!user) {
 | `getBearerToken(header)` | Pulls the token out of an `Authorization: Bearer ...` header, or `null`. |
 | `ZenAuthTokenError` | `error.code` is one of `missing_token`, `invalid_token`, `token_expired`, `wrong_client`, `userinfo_failed`. |
 
+## Roles, organizations and webhooks
+
+`verifyToken` and `getUserInfo` include `role` and, with the `organizations` scope, `orgs`.
+
+`verifyWebhook({ payload, signature, secret, toleranceSec? })` checks the `ZenAuth-Signature` header and returns
+the event, or throws `ZenAuthWebhookError`. Pass the raw request body, not parsed JSON:
+
+```ts
+app.post("/webhooks/zenauth", express.raw({ type: "application/json" }), (req, res) => {
+  const event = verifyWebhook({
+    payload: req.body,
+    signature: req.get("zenauth-signature"),
+    secret: process.env.ZENAUTH_WEBHOOK_SECRET!,
+  });
+  res.sendStatus(200);
+});
+```
+
 ## Security notes
 
 - Always pass `clientId`. Without it, a valid token minted for a different ZenAuth application would be accepted.
@@ -95,10 +139,18 @@ if (!user) {
 - Treat `getUserInfo().email` as verified only when `email_verified` is `true`.
 - Keep your own authorization rules (who can see which form). This package only proves **who** the user is.
 
-## Develop
+## ZenAuth SDKs
 
-```bash
-pnpm --filter @zenauth/node test
-pnpm --filter @zenauth/node check-types
-pnpm --filter @zenauth/node build
-```
+| Package | Use it for |
+| --- | --- |
+| [@zenauth/react](https://www.npmjs.com/package/@zenauth/react) | Sign-in components, hooks and embedded forms for React apps |
+| [@zenauth/nextjs](https://www.npmjs.com/package/@zenauth/nextjs) | Server-side sign-in, session cookie and route protection for Next.js |
+| **@zenauth/node** (this one) | Verify access tokens and webhooks in any Node backend |
+
+## Support
+
+Found a bug or need help? [Open an issue](https://github.com/patelkenil26/ZenAuth/issues) or read the [documentation](https://zenauth.kenilpatel.in/docs). Please do not include client secrets, API keys or tokens in an issue.
+
+## License
+
+MIT

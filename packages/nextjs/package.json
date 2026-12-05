@@ -1,8 +1,17 @@
 {
   "name": "@zenauth/nextjs",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ZenAuth for Next.js: sign-in routes, an encrypted session cookie, route protection and server helpers.",
   "license": "MIT",
+  "homepage": "https://zenauth.kenilpatel.in",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/patelkenil26/ZenAuth.git",
+    "directory": "packages/nextjs"
+  },
+  "bugs": {
+    "url": "https://github.com/patelkenil26/ZenAuth/issues"
+  },
   "keywords": ["zenauth", "auth", "nextjs", "openid-connect", "oidc", "authentication"],
   "type": "module",
   "sideEffects": false,

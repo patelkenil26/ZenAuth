@@ -1,8 +1,17 @@
 {
   "name": "@zenauth/react",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "description": "React SDK for ZenAuth: <SignIn />, <UserButton /> and hooks, built on OpenID Connect with PKCE.",
   "license": "MIT",
+  "homepage": "https://zenauth.kenilpatel.in",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/patelkenil26/ZenAuth.git",
+    "directory": "packages/react"
+  },
+  "bugs": {
+    "url": "https://github.com/patelkenil26/ZenAuth/issues"
+  },
   "keywords": [
     "zenauth",
     "auth",

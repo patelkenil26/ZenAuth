@@ -60,7 +60,7 @@ export function UsersTab({ clientId }: { clientId: string }) {
                   </p>
                   <p className="truncate text-xs text-muted-foreground">
                     {user.name && user.email ? `${user.email} · ` : ""}
-                    {user.logins} sign-ins · last {formatDate(user.lastLoginAt)}
+                    {user.logins} sign-in{user.logins === 1 ? "" : "s"} · last {formatDate(user.lastLoginAt)}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">

@@ -78,10 +78,12 @@ export function ConsentScreen() {
   );
 
   return (
-    <div className="ca-fade-up space-y-8" style={brandStyle(authData.branding)}>
+    <div className="ca-fade-up space-y-8">
       {/* App Logos & Connection */}
       <div className="flex items-center justify-center gap-6">
-        <AppLogo name={appName} logoUrl={authData.branding?.logoUrl} />
+        <div style={brandStyle(authData.branding)}>
+          <AppLogo name={appName} logoUrl={authData.branding?.logoUrl} />
+        </div>
         <div className="text-muted-foreground/40">
           <ArrowRight className="h-5 w-5 animate-pulse" />
         </div>
@@ -98,6 +100,8 @@ export function ConsentScreen() {
         </div>
       </div>
 
+      {/* Below the header everything takes the app's colour; ZenAuth's own mark keeps ZenAuth's */}
+      <div className="space-y-8" style={brandStyle(authData.branding)}>
       <div className="text-center space-y-2">
         <h1 className="font-display text-2xl font-semibold text-foreground" style={{ fontFamily: '"Sora", sans-serif' }}>
           Connect to {appName}
@@ -137,7 +141,7 @@ export function ConsentScreen() {
               <input
                 type="email"
                 placeholder="Email address"
-                className="ca-input text-sm pl-9"
+                className="ca-input text-sm !pl-10"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -147,7 +151,7 @@ export function ConsentScreen() {
               <input
                 type="password"
                 placeholder="Password"
-                className="ca-input text-sm pl-9"
+                className="ca-input text-sm !pl-10"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -163,7 +167,7 @@ export function ConsentScreen() {
               <input
                 type="text"
                 placeholder="Username"
-                className="ca-input text-sm pl-9"
+                className="ca-input text-sm !pl-10"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
@@ -173,7 +177,7 @@ export function ConsentScreen() {
               <input
                 type="password"
                 placeholder="Password"
-                className="ca-input text-sm pl-9"
+                className="ca-input text-sm !pl-10"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
@@ -199,7 +203,7 @@ export function ConsentScreen() {
                 <input
                   type="tel"
                   placeholder="Phone number"
-                  className="ca-input text-sm pl-9 w-full"
+                  className="ca-input text-sm !pl-10 w-full"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   disabled={otpSent}
@@ -354,6 +358,7 @@ export function ConsentScreen() {
           ) : null}
           Allow access
         </button>
+      </div>
       </div>
     </div>
   );

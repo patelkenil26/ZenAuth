@@ -103,7 +103,7 @@ export const OAUTH_ERRORS: OAuthErrorRow[] = [
     endpoint: "GET /o/authorize, POST /o/token",
     message: "No supported scope requested",
     cause: "None of the requested scopes is supported. Unsupported scopes are ignored, but at least one valid one is required.",
-    fix: "Request at least one of openid, profile, email or login_context.",
+    fix: "Request at least one of openid, profile, email, login_context or organizations.",
   },
   {
     error: "access_denied",
@@ -240,7 +240,9 @@ export type RateLimitRow = {
 
 export const RATE_LIMITS: RateLimitRow[] = [
   { scope: "Per API key", endpoints: "/v1/users, /v1/users/:userId", limit: "120 requests / minute", counts: "Every request, per key (not per IP)" },
-  { scope: "Per IP", endpoints: "POST /o/token, POST /o/revoke, POST /o/register", limit: "5 requests / minute", counts: "Every request" },
+  { scope: "Per IP", endpoints: "POST /o/register", limit: "5 requests / minute", counts: "Every request" },
+  { scope: "Per IP", endpoints: "POST /o/token, GET /o/userinfo, POST /o/revoke", limit: "600 requests / minute", counts: "Every request" },
+  { scope: "Per IP", endpoints: "POST /o/token", limit: "20 failed requests / minute", counts: "Only wrong codes, secrets or refresh tokens" },
   {
     scope: "Per IP",
     endpoints: "POST /o/authorize, POST /o/authorize/mfa, POST /o/verify-email, POST /o/reset-password",
@@ -248,7 +250,7 @@ export const RATE_LIMITS: RateLimitRow[] = [
     counts: "Only failed requests, so successful sign-ins never lock anyone out",
   },
   { scope: "Per IP", endpoints: "POST /o/email-code, POST /o/forgot-password", limit: "5 requests / 15 minutes", counts: "Every request (these always answer 200 to avoid revealing which emails exist)" },
-  { scope: "Per IP", endpoints: "Everything except / and /health", limit: "100 requests / 15 minutes", counts: "Every request, on top of the limits above" },
+  { scope: "Per IP", endpoints: "Everything except /, /health and the token, userinfo and revocation endpoints", limit: "100 requests / 15 minutes", counts: "Every request, on top of the limits above" },
 ];
 
 export type FaqItem = { q: string; a: string };

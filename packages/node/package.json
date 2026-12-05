@@ -1,8 +1,17 @@
 {
   "name": "@zenauth/node",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "Server-side helpers for ZenAuth: verify access tokens against your ZenAuth JWKS and look up the signed-in user.",
   "license": "MIT",
+  "homepage": "https://zenauth.kenilpatel.in",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/patelkenil26/ZenAuth.git",
+    "directory": "packages/node"
+  },
+  "bugs": {
+    "url": "https://github.com/patelkenil26/ZenAuth/issues"
+  },
   "keywords": ["zenauth", "auth", "openid-connect", "oidc", "jwt", "jwks", "authentication"],
   "type": "module",
   "sideEffects": false,

@@ -1,14 +1,46 @@
-# @zenauth/react
+<p align="center">
+  <a href="https://zenauth.kenilpatel.in"><img src="https://raw.githubusercontent.com/patelkenil26/ZenAuth/main/apps/web/public/logo/zenauth-app-icon-512.png" width="72" height="72" alt="ZenAuth logo" /></a>
+</p>
 
-React SDK for ZenAuth. It runs the OpenID Connect **Authorization Code flow with PKCE** for you and gives you ready-made components.
+<h1 align="center">@zenauth/react</h1>
 
-- `<ZenAuthProvider>`, `useZenAuth()`
-- `<SignIn />`, `<UserButton />`, `<SignedIn>`, `<SignedOut>`
-- `ZenAuthClient`, a framework-agnostic core if you want your own UI
+<p align="center">Authentication for React. Add sign-in to your app with a few components and hooks.</p>
 
-It is a **public client**: no client secret ever reaches the browser. PKCE (S256), `state` and `nonce` are generated and checked for you, refresh tokens rotate, and sign-out revokes the refresh token on the server.
+<p align="center">
+  <a href="https://www.npmjs.com/package/@zenauth/react"><img src="https://img.shields.io/npm/v/@zenauth/react?color=ea6a20&label=npm" alt="npm version" /></a>
+  <img src="https://img.shields.io/badge/license-MIT-ea6a20" alt="MIT license" />
+  <img src="https://img.shields.io/badge/TypeScript-types%20included-3178c6" alt="TypeScript types included" />
+</p>
 
-## Setup
+<p align="center">
+  <a href="https://zenauth.kenilpatel.in"><b>Website</b></a> ·
+  <a href="https://zenauth.kenilpatel.in/docs#react-sdk"><b>Documentation</b></a> ·
+  <a href="https://zenauth.kenilpatel.in/developer"><b>Get your keys</b></a> ·
+  <a href="https://github.com/patelkenil26/ZenAuth"><b>GitHub</b></a>
+</p>
+
+[ZenAuth](https://zenauth.kenilpatel.in) is an OpenID Connect authentication service. This SDK runs the **Authorization Code flow with PKCE** for you. It is a public client: no client secret ever reaches the browser.
+
+## Features
+
+| | |
+| --- | --- |
+| **Ready-made components** | `<SignIn />`, `<UserButton />`, `<SignedIn>`, `<SignedOut>` |
+| **Embedded forms** | Sign in, sign up and password reset inside your own pages, in your theme |
+| **Sign-in methods** | Password, Google or GitHub, email code, and two-factor |
+| **Roles and teams** | `user.role` and `user.orgs` from your ZenAuth app |
+| **Single logout** | End the ZenAuth session too, then return to your app |
+| **Headless** | `useZenAuth()` and `ZenAuthClient` if you want your own UI |
+
+## Installation
+
+```bash
+npm install @zenauth/react
+```
+
+Requires React 18 or later.
+
+## Quick start
 
 1. In the ZenAuth developer console, create an application. Its redirect URI must match the one you pass to the SDK **exactly**.
 2. Wrap your app:
@@ -22,7 +54,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <ZenAuthProvider
       clientId={process.env.NEXT_PUBLIC_ZENAUTH_CLIENT_ID!}
       redirectUri="https://yourapp.com/auth/callback"
-      issuer="https://auth.example.com" // base URL of the ZenAuth API
+      issuer="https://auth-api.kenilpatel.in" // base URL of the ZenAuth API
     >
       {children}
     </ZenAuthProvider>
@@ -38,7 +70,7 @@ The provider finishes sign-in on whatever page your redirect URI points to. That
 import { SignIn, SignedIn, SignedOut, UserButton, useZenAuth } from "@zenauth/react";
 
 <SignedOut><SignIn returnTo="/dashboard" /></SignedOut>
-<SignedIn><UserButton accountUrl="https://auth.example.com/dashboard" /></SignedIn>
+<SignedIn><UserButton accountUrl="https://zenauth.kenilpatel.in/dashboard" /></SignedIn>
 
 const { user, isLoading, getAccessToken, signOut } = useZenAuth();
 const token = await getAccessToken(); // refreshed when about to expire; null when signed out
@@ -56,19 +88,15 @@ const token = await getAccessToken(); // refreshed when about to expire; null wh
 
 `signIn()` never throws: failures (for example ZenAuth being unreachable, or the user cancelling) show up in `error`.
 
-## Security notes
+## Roles, organizations and single logout
 
-- Tokens are kept in `sessionStorage` (per tab, cleared when the tab closes), so there are no cross-tab refresh races. Like any browser-stored token, they are exposed to XSS: keep a strict Content-Security-Policy.
-- `returnTo` only accepts same-origin paths, so it cannot be used as an open redirect.
-- The ID token's `aud`, `iss`, `nonce` and `exp` are checked. The signature is not verified in the browser because the token arrives directly from the token endpoint over TLS (OIDC Core 3.1.3.7). Verify it on your server with the JWKS endpoint if you forward it.
-- Web Crypto is required, so serve your app over HTTPS (`localhost` is fine in development).
+`user.role` is the role you gave this person in your app. Add the `organizations` scope to also get `user.orgs`.
 
-## Develop
+`signOut()` ends the session in your app. To end the ZenAuth session too, pass a return URL that is registered
+as a logout redirect URI in the developer console:
 
-```bash
-pnpm --filter @zenauth/react test         # unit tests (node:test)
-pnpm --filter @zenauth/react check-types
-pnpm --filter @zenauth/react build        # ESM + CJS + .d.ts in dist/
+```ts
+await signOut({ postLogoutRedirectUri: "https://your-app.com/" });
 ```
 
 ## Embedded sign-in form (no redirect to ZenAuth's page)
@@ -120,3 +148,26 @@ Emails triggered from your own forms (sign-up verification, password reset, emai
 ```
 
 App-branded email is only sent to users who signed up or signed in through your app. Headless equivalents: `forgotPassword`, `resetPassword`, `verifyEmail` on `useZenAuth()`.
+
+## Security notes
+
+- Tokens are kept in `sessionStorage` (per tab, cleared when the tab closes), so there are no cross-tab refresh races. Like any browser-stored token, they are exposed to XSS: keep a strict Content-Security-Policy.
+- `returnTo` only accepts same-origin paths, so it cannot be used as an open redirect.
+- The ID token's `aud`, `iss`, `nonce` and `exp` are checked. The signature is not verified in the browser because the token arrives directly from the token endpoint over TLS (OIDC Core 3.1.3.7). Verify it on your server with the JWKS endpoint if you forward it.
+- Web Crypto is required, so serve your app over HTTPS (`localhost` is fine in development).
+
+## ZenAuth SDKs
+
+| Package | Use it for |
+| --- | --- |
+| **@zenauth/react** (this one) | Sign-in components, hooks and embedded forms for React apps |
+| [@zenauth/nextjs](https://www.npmjs.com/package/@zenauth/nextjs) | Server-side sign-in, session cookie and route protection for Next.js |
+| [@zenauth/node](https://www.npmjs.com/package/@zenauth/node) | Verify access tokens and webhooks in any Node backend |
+
+## Support
+
+Found a bug or need help? [Open an issue](https://github.com/patelkenil26/ZenAuth/issues) or read the [documentation](https://zenauth.kenilpatel.in/docs). Please do not include client secrets, API keys or tokens in an issue.
+
+## License
+
+MIT
