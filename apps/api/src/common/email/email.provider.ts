@@ -1,6 +1,7 @@
 import { Resend } from "resend";
 import { logger } from "@repo/logger";
 import { config } from "../config/env.config";
+import { notifyServerError } from "../utils/discord";
 import { formatFrom } from "./brand";
 
 export interface EmailMessage {
@@ -30,6 +31,7 @@ class ResendEmailProvider implements EmailProvider {
     const { data, error } = await this.client.emails.send({ from: formatFrom(this.from, fromName), to, subject, html });
     if (error) {
       logger.error("Resend API error", { error });
+      notifyServerError({ where: "Resend Email Service", error: new Error(error.message) });
       throw new Error(`Failed to send email: ${error.message}`);
     }
     logger.info("Email sent", { id: data?.id, subject });

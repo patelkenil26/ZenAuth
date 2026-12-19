@@ -15,6 +15,7 @@ import { authService } from "../auth/auth.service";
 import { userRepository } from "../auth/user.repository";
 import { clientRepository } from "./client.repository";
 import { getClientContext } from "../../common/utils/client-context";
+import { notifySecurityEvent, notifyUserAuth } from "../../common/utils/discord";
 import { clientService } from "./client.service";
 import { loginEventsService, toLoginContextClaim, type LoginContextClaim } from "./login-events.service";
 import { mfaService } from "../auth/mfa/mfa.service";
@@ -163,6 +164,27 @@ export const oidcService = {
       method,
       context: getClientContext(req),
     });
+
+    const signedInUser = await userRepository.findById(userId);
+    if (signedInUser) {
+      notifyUserAuth({
+        action: "login",
+        title: `User signed in via OIDC (${client.displayName})`,
+        name: signedInUser.name,
+        email: signedInUser.email,
+        method,
+        req,
+      });
+    } else {
+      notifySecurityEvent({
+        title: `User signed in via OIDC (${client.displayName})`,
+        level: "info",
+        fields: [
+          { name: "User ID", value: userId, inline: true },
+          { name: "Method", value: method, inline: true },
+        ],
+      });
+    }
 
     void webhookService.emit(client.clientId, "user.login", {
       sub: userId,

@@ -1,10 +1,12 @@
 import type { Request, Response } from "express";
 import { ApiResponse } from "../../common/utils/api-response";
+import { notifyClientError } from "../../common/utils/discord";
 import type { BodyRequest } from "../../common/utils/request";
 import { REFRESH_COOKIE_NAME } from "./auth.constants";
 import { clearRefreshTokenCookie } from "./auth.cookies";
 import { authService, type LoginOutcome } from "./auth.service";
 import { startAuthenticatedSession } from "./auth.session";
+import type { ClientErrorInput } from "./dto/account.dto";
 import type { LoginInput } from "./dto/login.dto";
 import type { MagicLinkRequestInput, MagicLinkVerifyInput } from "./dto/magic-link.dto";
 import type { SendOtpInput } from "./dto/otp.dto";
@@ -17,7 +19,7 @@ export const register = async (req: BodyRequest<RegisterInput>, res: Response) =
 };
 
 /** Shared by every first-factor login (password / OTP / magic link): MFA step-up or a new session. */
-const respondToLogin = async (req: Request, res: Response, outcome: LoginOutcome) => {
+const respondToLogin = async (req: Request, res: Response, outcome: LoginOutcome, method: string) => {
   if (outcome.status === "mfa_required") {
     // Only the email is revealed until the second factor is verified
     return ApiResponse.ok(res, "MFA required", {
@@ -27,12 +29,17 @@ const respondToLogin = async (req: Request, res: Response, outcome: LoginOutcome
     });
   }
 
-  const data = await startAuthenticatedSession(req, res, outcome.user);
+  const data = await startAuthenticatedSession(req, res, outcome.user, method);
   ApiResponse.ok(res, "Login successful", data);
 };
 
 export const login = async (req: BodyRequest<LoginInput>, res: Response) =>
-  respondToLogin(req, res, await authService.login(req.body));
+  respondToLogin(
+    req,
+    res,
+    await authService.login(req.body),
+    req.body.otp ? "OTP" : "Email & Password",
+  );
 
 export const requestMagicLink = async (req: BodyRequest<MagicLinkRequestInput>, res: Response) => {
   await authService.sendMagicLink(req.body.email);
@@ -40,7 +47,7 @@ export const requestMagicLink = async (req: BodyRequest<MagicLinkRequestInput>, 
 };
 
 export const verifyMagicLink = async (req: BodyRequest<MagicLinkVerifyInput>, res: Response) =>
-  respondToLogin(req, res, await authService.loginWithMagicLink(req.body.token));
+  respondToLogin(req, res, await authService.loginWithMagicLink(req.body.token), "Magic Link");
 
 export const sendOtp = async (req: BodyRequest<SendOtpInput>, res: Response) => {
   await authService.sendOtp(req.body);
@@ -74,4 +81,12 @@ export const resetPassword = async (
 ) => {
   await authService.resetPassword(req.params.token, req.body.password);
   ApiResponse.ok(res, "Password reset successful");
+};
+
+export const reportClientError = async (req: BodyRequest<ClientErrorInput>, res: Response) => {
+  notifyClientError({
+    ...req.body,
+    userLabel: req.user ? `${req.user.name} (${req.user.email})` : "Not signed in",
+  });
+  ApiResponse.ok(res, "Error report recorded");
 };

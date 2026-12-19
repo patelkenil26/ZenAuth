@@ -2,6 +2,7 @@ import type { ErrorRequestHandler, RequestHandler } from "express";
 import { logger } from "@repo/logger";
 import { ApiError, ERROR_CODES } from "../errors/api-error";
 import { config } from "../config/env.config";
+import { notifyServerError } from "../utils/discord";
 
 /** Catch-all for routes that did not match anything. */
 export const notFoundHandler: RequestHandler = (req, _res, next) => {
@@ -36,6 +37,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (!apiError) {
     // Unexpected error: log everything, tell the client nothing.
     logger.error("Unhandled exception", { err, method: req.method, url: req.originalUrl });
+    notifyServerError({ where: `${req.method} ${req.originalUrl}`, error: err });
     return res.status(500).json({
       success: false,
       message: "Internal Server Error",

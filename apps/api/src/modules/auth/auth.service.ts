@@ -7,6 +7,7 @@ import { validateEmailSecurity } from "../../common/utils/email-validator";
 import type { SelectUser } from "@repo/database/schema";
 import { generateAccessToken, generateMfaToken, verifyRefreshToken } from "../../common/utils/jwt";
 import { burnPasswordCheck, comparePassword, hashPassword } from "../../common/utils/password";
+import { notifyUserAuth } from "../../common/utils/discord";
 import { runSafely } from "../../common/utils/safe-async";
 import { restoreIfSoftDeleted } from "./account-recovery";
 import { REDIS_KEYS, TTL } from "./auth.constants";
@@ -58,6 +59,13 @@ export const authService = {
 
     // The account exists already: a mail failure must not fail the registration.
     void runSafely("Verification email", emailService.sendVerificationEmail(email, rawToken, brand));
+
+    notifyUserAuth({
+      action: "register",
+      name: user.name,
+      email: user.email,
+      method: brand ? `Email & Password (${brand.name})` : "Email & Password",
+    });
 
     return toPublicUser(user);
   },

@@ -39,3 +39,23 @@ export const authenticate: RequestHandler = async (req, _res, next) => {
   req.user = { id: user.id, role: user.role, name: user.name, email: user.email };
   next();
 };
+
+/** Attaches `req.user` if a valid Bearer token is present; never blocks unauthenticated callers. */
+export const optionalAuthenticate: RequestHandler = async (req, _res, next) => {
+  try {
+    const token = extractBearerToken(req.headers.authorization);
+    if (!token) return next();
+
+    const payload = verifyAccessToken(token);
+    const session = await sessionsService.findActiveById(payload.sid);
+    if (!session || session.userId !== payload.id) return next();
+
+    const user = await userRepository.findById(payload.id);
+    if (!user || user.deletedAt) return next();
+
+    req.user = { id: user.id, role: user.role, name: user.name, email: user.email };
+  } catch {
+    // Best effort only
+  }
+  next();
+};

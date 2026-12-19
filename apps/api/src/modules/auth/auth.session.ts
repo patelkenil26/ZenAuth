@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import type { SelectUser } from "@repo/database/schema";
 import { generateAccessToken, generateRefreshToken } from "../../common/utils/jwt";
+import { notifyUserAuth } from "../../common/utils/discord";
 import { setRefreshTokenCookie } from "./auth.cookies";
 import { toPublicUser } from "./auth.mapper";
 import { sessionsService } from "./sessions/sessions.service";
@@ -13,11 +14,17 @@ import { sessionsService } from "./sessions/sessions.service";
  *
  * Reused by every login path (password, OTP, MFA, social, passkey) so they can't drift apart.
  */
-export const startAuthenticatedSession = async (req: Request, res: Response, user: SelectUser) => {
+export const startAuthenticatedSession = async (
+  req: Request,
+  res: Response,
+  user: SelectUser,
+  method = "Session",
+) => {
   const refreshToken = generateRefreshToken({ id: user.id });
   const session = await sessionsService.createSession({ userId: user.id, refreshToken, req });
   const accessToken = generateAccessToken({ id: user.id, role: user.role, sid: session.id });
 
   setRefreshTokenCookie(res, refreshToken);
+  notifyUserAuth({ action: "login", name: user.name, email: user.email, method, req });
   return { user: toPublicUser(user), accessToken };
 };

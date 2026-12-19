@@ -3,6 +3,7 @@ import type { EmailBrand } from "../../common/email/brand";
 import { ApiError } from "../../common/errors/api-error";
 import { emailService } from "../../common/email/email.service";
 import { generateToken, hashToken, safeEqual } from "../../common/utils/crypto";
+import { notifySecurityEvent } from "../../common/utils/discord";
 import { runSafely } from "../../common/utils/safe-async";
 import { clientRepository } from "./client.repository";
 import type { RegisterClientInput, UpdateClientInput } from "./oidc.dto";
@@ -41,6 +42,16 @@ export const clientService = {
       "App registered email",
       emailService.sendDeveloperAppRegisteredEmail(developer.email, client.displayName, client.clientId),
     );
+
+    notifySecurityEvent({
+      title: "OIDC developer app registered",
+      level: "info",
+      fields: [
+        { name: "App Name", value: client.displayName, inline: true },
+        { name: "Client ID", value: client.clientId, inline: true },
+        { name: "Developer", value: developer.email, inline: true },
+      ],
+    });
 
     return {
       clientId: client.clientId,

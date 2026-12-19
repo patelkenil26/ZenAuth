@@ -113,7 +113,13 @@ export const providerCallback = async (
     // Normal dashboard login.
     // Tokens are NEVER put in the URL (history, logs and Referer headers would leak them).
     // The httpOnly refresh cookie is set here; the frontend then calls /auth/refresh-token.
-    await startAuthenticatedSession(req, res, user);
+    const method =
+      req.params.provider === "google"
+        ? "Google OAuth"
+        : req.params.provider === "github"
+          ? "GitHub OAuth"
+          : req.params.provider;
+    await startAuthenticatedSession(req, res, user, method);
     return res.redirect(`${config.app.frontendUrl}/oauth-callback`);
   } catch (err) {
     if (err instanceof ApiError) return redirectToLoginWithError(res, err.message);

@@ -23,6 +23,6 @@ export const disable = async (req: BodyRequest<DisableMfaInput>, res: Response) 
 /** POST /auth/login/mfa: second factor of a password / OTP login. */
 export const loginWithMfa = async (req: BodyRequest<MfaLoginInput>, res: Response) => {
   const user = await mfaService.completeLogin(req.body.mfaToken, req.body.code);
-  const data = await startAuthenticatedSession(req, res, user);
+  const data = await startAuthenticatedSession(req, res, user, "MFA (TOTP / Backup Code)");
   ApiResponse.ok(res, "Login successful", data);
 };

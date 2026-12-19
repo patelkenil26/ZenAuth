@@ -1,6 +1,7 @@
 import type { SelectUser } from "@repo/database/schema";
 import { ApiError } from "../../../common/errors/api-error";
 import { emailService } from "../../../common/email/email.service";
+import { notifyUserAuth } from "../../../common/utils/discord";
 import { runSafely } from "../../../common/utils/safe-async";
 import { restoreIfSoftDeleted } from "../account-recovery";
 import { userRepository } from "../user.repository";
@@ -62,6 +63,12 @@ export const providersService = {
         isVerified: true,
       });
       void runSafely("Welcome email", emailService.sendWelcomeEmail(user.email, user.name));
+      notifyUserAuth({
+        action: "register",
+        name: user.name,
+        email: user.email,
+        method: provider.displayName,
+      });
     }
 
     await oauthAccountRepository.create({

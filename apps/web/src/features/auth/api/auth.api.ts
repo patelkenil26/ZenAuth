@@ -81,4 +81,12 @@ export const authApi = {
   requestDataExport: async (data: { password?: string }) => {
     return apiClient.post("/auth/export-data/request", data);
   },
+  reportClientError: async (data: {
+    message: string;
+    digest?: string;
+    pageUrl?: string;
+    userAgent?: string;
+  }) => {
+    return apiClient.post("/auth/client-error", data);
+  },
 };

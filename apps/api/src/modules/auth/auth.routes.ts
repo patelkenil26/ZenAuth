@@ -4,8 +4,8 @@ import { verifyCaptcha } from "../../common/middleware/captcha.middleware";
 import { authLimiter, emailActionLimiter, oauthLimiter, strictAuthLimiter } from "../../common/middleware/rate-limiter.middleware";
 import * as account from "./account.controller";
 import * as controller from "./auth.controller";
-import { authenticate } from "./auth.middleware";
-import { dataExportRequestDto, updateProfileDto } from "./dto/account.dto";
+import { authenticate, optionalAuthenticate } from "./auth.middleware";
+import { clientErrorDto, dataExportRequestDto, updateProfileDto } from "./dto/account.dto";
 import { loginDto } from "./dto/login.dto";
 import { magicLinkRequestDto, magicLinkVerifyDto } from "./dto/magic-link.dto";
 import { sendOtpDto } from "./dto/otp.dto";
@@ -82,5 +82,12 @@ router.use("/sessions", sessionsRoutes);
 router.use("/mfa", authLimiter, mfaRoutes);
 router.use("/providers", oauthLimiter, providersRoutes);
 router.use("/webauthn", webauthnRoutes);
+router.post(
+  "/client-error",
+  authLimiter,
+  optionalAuthenticate,
+  validate({ body: clientErrorDto }),
+  controller.reportClientError,
+);
 
 export default router;

@@ -4,6 +4,7 @@ import { redis } from "../../common/config/redis";
 import { generateToken, hashToken } from "../../common/utils/crypto";
 import { validateEmailSecurity } from "../../common/utils/email-validator";
 import { comparePassword, hashPassword } from "../../common/utils/password";
+import { notifySecurityEvent } from "../../common/utils/discord";
 import { runSafely } from "../../common/utils/safe-async";
 import { REDIS_KEYS, TTL } from "./auth.constants";
 import { toPublicUser, type PublicUser } from "./auth.mapper";
@@ -42,10 +43,18 @@ export const accountService = {
 
   /** Soft delete: recoverable by logging in within the recovery window. */
   async deleteAccount(userId: string): Promise<void> {
-    await requireUser(userId);
+    const user = await requireUser(userId);
     await userRepository.update(userId, { deletedAt: new Date() });
     await sessionsService.revokeAll(userId);
     void runSafely("Account deletion webhooks", appAccessService.announceDeletion(userId));
+    notifySecurityEvent({
+      title: "Account soft-deleted",
+      level: "warning",
+      fields: [
+        { name: "Email", value: user.email, inline: true },
+        { name: "User ID", value: user.id, inline: true },
+      ],
+    });
   },
 
   async updateProfile(userId: string, { name, email }: UpdateProfileInput): Promise<PublicUser> {
@@ -115,6 +124,14 @@ export const accountService = {
     await redis.set(REDIS_KEYS.dataExport(hashedToken), JSON.stringify(exportData), "EX", TTL.dataExportSec);
 
     await emailService.sendDataExportEmail(user.email, rawToken);
+    notifySecurityEvent({
+      title: "GDPR data export requested",
+      level: "info",
+      fields: [
+        { name: "Email", value: user.email, inline: true },
+        { name: "User ID", value: user.id, inline: true },
+      ],
+    });
   },
 
   async downloadExportedData(token: string): Promise<unknown> {

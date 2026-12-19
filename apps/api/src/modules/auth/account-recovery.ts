@@ -1,5 +1,6 @@
 import type { SelectUser } from "@repo/database/schema";
 import { ApiError } from "../../common/errors/api-error";
+import { notifySecurityEvent } from "../../common/utils/discord";
 import { TTL } from "./auth.constants";
 import { userRepository } from "./user.repository";
 
@@ -14,5 +15,14 @@ export const restoreIfSoftDeleted = async (user: SelectUser): Promise<SelectUser
   if (Date.now() - user.deletedAt.getTime() > TTL.accountRecoveryMs) {
     throw ApiError.forbidden("Account has been permanently deleted.");
   }
-  return (await userRepository.update(user.id, { deletedAt: null })) ?? { ...user, deletedAt: null };
+  const restored = (await userRepository.update(user.id, { deletedAt: null })) ?? { ...user, deletedAt: null };
+  notifySecurityEvent({
+    title: "Account recovered from soft-deletion",
+    level: "info",
+    fields: [
+      { name: "Email", value: restored.email, inline: true },
+      { name: "User ID", value: restored.id, inline: true },
+    ],
+  });
+  return restored;
 };

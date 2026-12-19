@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { AlertCircle } from "lucide-react";
+import { authApi } from "@/features/auth/api/auth.api";
 
 export default function ErrorPage({
   error,
@@ -14,6 +15,23 @@ export default function ErrorPage({
   useEffect(() => {
     // Log the error to an error reporting service
     console.error(error);
+
+    const key = `zenauth:reported:${error.digest ?? error.message}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      // storage can be blocked; reporting is still fine
+    }
+
+    void authApi
+      .reportClientError({
+        message: error.message?.slice(0, 500) || "Unknown client error",
+        digest: error.digest,
+        pageUrl: typeof window !== "undefined" ? window.location.href.slice(0, 500) : undefined,
+        userAgent: typeof navigator !== "undefined" ? navigator.userAgent.slice(0, 300) : undefined,
+      })
+      .catch(() => {});
   }, [error]);
 
   return (

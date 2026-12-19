@@ -16,3 +16,11 @@ export const dataExportRequestDto = z.object({
   password: z.string().min(1).max(72).optional(),
 });
 export type DataExportRequestInput = z.infer<typeof dataExportRequestDto>;
+
+export const clientErrorDto = z.object({
+  message: z.string().min(1).max(500),
+  digest: z.string().max(100).optional(),
+  pageUrl: z.string().max(500).optional(),
+  userAgent: z.string().max(300).optional(),
+});
+export type ClientErrorInput = z.infer<typeof clientErrorDto>;

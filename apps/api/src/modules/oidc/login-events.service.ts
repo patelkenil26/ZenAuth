@@ -4,6 +4,7 @@ import { logger } from "@repo/logger";
 import type { EmailBrand } from "../../common/email/brand";
 import { emailService } from "../../common/email/email.service";
 import { describeLocation, type ClientContext } from "../../common/utils/client-context";
+import { notifySecurityEvent } from "../../common/utils/discord";
 import { runSafely } from "../../common/utils/safe-async";
 
 /**
@@ -123,6 +124,19 @@ export const loginEventsService = {
       if (newDevice) {
         const [user] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, userId));
         if (user?.email) {
+          const locationLabel = describeLocation(context) ?? context.ip ?? "Unknown location";
+          notifySecurityEvent({
+            title: "Suspicious OIDC login detected",
+            level: "warning",
+            fields: [
+              { name: "Email", value: user.email, inline: true },
+              { name: "App", value: clientName, inline: true },
+              { name: "Device", value: `${context.browser} on ${context.os}`, inline: true },
+              { name: "Location", value: locationLabel, inline: true },
+            ],
+            dedupeKey: `suspicious-oidc:${userId}:${clientId}:${context.browser}:${context.os}`,
+          });
+
           void runSafely(
             "Suspicious login email",
             emailService.sendSuspiciousLoginEmail(
@@ -132,7 +146,7 @@ export const loginEventsService = {
                 device: brand
                   ? `${context.browser} on ${context.os}`
                   : `${context.browser} on ${context.os} (signing in to ${clientName})`,
-                location: describeLocation(context) ?? context.ip ?? "Unknown location",
+                location: locationLabel,
                 time: new Date().toUTCString(),
               },
               brand,

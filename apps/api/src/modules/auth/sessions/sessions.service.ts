@@ -5,6 +5,7 @@ import { ApiError } from "../../../common/errors/api-error";
 import { emailService } from "../../../common/email/email.service";
 import { hashToken } from "../../../common/utils/crypto";
 import { describeLocation, getClientContext } from "../../../common/utils/client-context";
+import { notifySecurityEvent } from "../../../common/utils/discord";
 import { runSafely } from "../../../common/utils/safe-async";
 
 /** Session as returned to the client: the token hash never leaves the server. */
@@ -44,11 +45,25 @@ export const sessionsService = {
         .from(usersTable)
         .where(eq(usersTable.id, userId));
       if (user?.email) {
+        const deviceLabel = `${device.browser} on ${device.os}`;
+        const locationLabel = describeLocation(context) ?? ip ?? "Unknown location";
+
+        notifySecurityEvent({
+          title: "Suspicious login detected",
+          level: "warning",
+          fields: [
+            { name: "Email", value: user.email, inline: true },
+            { name: "Device", value: deviceLabel, inline: true },
+            { name: "Location", value: locationLabel, inline: true },
+          ],
+          dedupeKey: `suspicious:${userId}:${ip ?? "no-ip"}:${device.browser}`,
+        });
+
         void runSafely(
           "Suspicious login email",
           emailService.sendSuspiciousLoginEmail(user.email, {
-            device: `${device.browser} on ${device.os}`,
-            location: describeLocation(context) ?? ip ?? "Unknown location",
+            device: deviceLabel,
+            location: locationLabel,
             time: new Date().toUTCString(),
           }),
         );

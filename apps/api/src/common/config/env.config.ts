@@ -44,6 +44,9 @@ const envSchema = z.object({
 
   // Anti-bot (Cloudflare Turnstile)
   TURNSTILE_SECRET_KEY: z.string().default(""),
+
+  // Discord alerts webhook (optional)
+  DISCORD_WEBHOOK_URL: z.string().default(""),
 });
 
 function loadEnv(source: NodeJS.ProcessEnv) {
@@ -99,6 +102,7 @@ export const config = {
     callbackUrl: `${apiUrl}/auth/providers/github/callback`,
   },
   turnstile: { secretKey: env.TURNSTILE_SECRET_KEY },
+  discord: { webhookUrl: env.DISCORD_WEBHOOK_URL },
 } as const;
 
 export type AppConfig = typeof config;

@@ -27,6 +27,6 @@ export const verifyAuthentication = async (req: BodyRequest<VerifyAuthentication
     response as unknown as AuthenticationResponseJSON,
     sessionToken,
   );
-  const data = await startAuthenticatedSession(req, res, user);
+  const data = await startAuthenticatedSession(req, res, user, "Passkey (WebAuthn)");
   ApiResponse.ok(res, "Passkey login successful", data);
 };
