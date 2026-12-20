@@ -11,12 +11,12 @@ export const generateSecret = async (req: Request, res: Response) => {
 };
 
 export const verifyAndEnable = async (req: BodyRequest<VerifyMfaInput>, res: Response) => {
-  await mfaService.verifyAndEnable(req.user!.id, req.body.code);
+  await mfaService.verifyAndEnable(req.user!.id, req.body.code, req);
   ApiResponse.ok(res, "MFA enabled successfully");
 };
 
 export const disable = async (req: BodyRequest<DisableMfaInput>, res: Response) => {
-  await mfaService.disable(req.user!.id, req.body.code);
+  await mfaService.disable(req.user!.id, req.body.code, req);
   ApiResponse.ok(res, "MFA disabled successfully");
 };
 

@@ -25,6 +25,14 @@ export const startAuthenticatedSession = async (
   const accessToken = generateAccessToken({ id: user.id, role: user.role, sid: session.id });
 
   setRefreshTokenCookie(res, refreshToken);
-  notifyUserAuth({ action: "login", name: user.name, email: user.email, method, req });
+  notifyUserAuth({
+    action: "login",
+    userId: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    method,
+    req,
+  });
   return { user: toPublicUser(user), accessToken };
 };

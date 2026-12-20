@@ -93,7 +93,7 @@ export const providerCallback = async (
       throw ApiError.badRequest("Invalid sign-in state. Please try again.");
     }
 
-    const user = await providersService.loginWithProvider(req.params.provider, code);
+    const user = await providersService.loginWithProvider(req.params.provider, code, req);
 
     // OIDC flow: finish the pending "Login with ZenAuth" request
     const oidcContext = ssoProxyId ? await takeOidcContext(ssoProxyId) : null;

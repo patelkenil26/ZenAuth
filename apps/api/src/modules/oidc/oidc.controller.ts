@@ -102,7 +102,7 @@ export const authorizeMfa = async (req: BodyRequest<AuthorizeMfaInput>, res: Res
 
 /** POST /o/register: sign-up from an app's own form. */
 export const registerEmbedded = async (req: BodyRequest<EmbeddedRegisterInput>, res: Response) => {
-  await oidcService.registerEmbedded(req.body);
+  await oidcService.registerEmbedded(req.body, req);
   ApiResponse.created(res, "Account created. Check your email to verify your address, then sign in.");
 };
 
@@ -126,7 +126,7 @@ export const forgotPasswordEmbedded = async (req: BodyRequest<EmbeddedForgotPass
 
 /** POST /o/reset-password: sets the new password from the app's own /reset-password page. */
 export const resetPasswordEmbedded = async (req: BodyRequest<EmbeddedResetPasswordInput>, res: Response) => {
-  await oidcService.resetPasswordEmbedded(req.body);
+  await oidcService.resetPasswordEmbedded(req.body, req);
   ApiResponse.ok(res, "Password updated. You can now sign in.");
 };
 

@@ -53,9 +53,9 @@ export const sessionsService = {
           level: "warning",
           fields: [
             { name: "Email", value: user.email, inline: true },
-            { name: "Device", value: deviceLabel, inline: true },
-            { name: "Location", value: locationLabel, inline: true },
+            { name: "User ID", value: userId, inline: true },
           ],
+          req,
           dedupeKey: `suspicious:${userId}:${ip ?? "no-ip"}:${device.browser}`,
         });
 

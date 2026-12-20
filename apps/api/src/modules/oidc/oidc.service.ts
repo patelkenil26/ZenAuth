@@ -170,8 +170,10 @@ export const oidcService = {
       notifyUserAuth({
         action: "login",
         title: `User signed in via OIDC (${client.displayName})`,
+        userId: signedInUser.id,
         name: signedInUser.name,
         email: signedInUser.email,
+        role: signedInUser.role,
         method,
         req,
       });
@@ -183,6 +185,7 @@ export const oidcService = {
           { name: "User ID", value: userId, inline: true },
           { name: "Method", value: method, inline: true },
         ],
+        req,
       });
     }
 
@@ -251,11 +254,12 @@ export const oidcService = {
    * Sign-up from an app's own form. The verification email goes out as the APP (its name, logo and a link
    * to its own site), so the user never sees ZenAuth. Verification still happens before the first login.
    */
-  async registerEmbedded(input: EmbeddedRegisterInput) {
+  async registerEmbedded(input: EmbeddedRegisterInput, req?: Request) {
     const client = await requireClient(input.client_id);
     const user = await authService.register(
       { name: input.name, email: input.email, password: input.password },
       clientService.brandOf(client),
+      req,
     );
     // Signing up through the app's form is the user's first relationship with it: later app-branded
     // emails (reset, codes, alerts) are allowed for this user.
@@ -283,10 +287,13 @@ export const oidcService = {
     await authService.forgotPassword(input.email, (userId) => clientService.brandForUser(client, userId));
   },
 
-  async resetPasswordEmbedded(input: EmbeddedResetPasswordInput) {
+  async resetPasswordEmbedded(input: EmbeddedResetPasswordInput, req?: Request) {
     const client = await requireClient(input.client_id);
-    await authService.resetPassword(input.token, input.password, (userId) =>
-      clientService.brandForUser(client, userId),
+    await authService.resetPassword(
+      input.token,
+      input.password,
+      (userId) => clientService.brandForUser(client, userId),
+      req,
     );
   },
 

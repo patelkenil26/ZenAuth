@@ -130,9 +130,12 @@ export const loginEventsService = {
             level: "warning",
             fields: [
               { name: "Email", value: user.email, inline: true },
+              { name: "User ID", value: userId, inline: true },
               { name: "App", value: clientName, inline: true },
-              { name: "Device", value: `${context.browser} on ${context.os}`, inline: true },
+              ...(context.ip ? [{ name: "IP", value: context.ip, inline: true }] : []),
+              { name: "Device", value: `${context.device} · ${context.browser} on ${context.os}`, inline: true },
               { name: "Location", value: locationLabel, inline: true },
+              ...(context.language ? [{ name: "Language", value: context.language, inline: true }] : []),
             ],
             dedupeKey: `suspicious-oidc:${userId}:${clientId}:${context.browser}:${context.os}`,
           });

@@ -67,6 +67,51 @@ export function redactSensitive(text: string): string {
     );
 }
 
+function getHeader(req: Request, name: string): string | undefined {
+  if (typeof req.get === "function") return req.get(name) ?? undefined;
+  const val = req.headers?.[name.toLowerCase()];
+  return Array.isArray(val) ? val[0] : val;
+}
+
+function extractOrigin(req: Request): string {
+  const origin = getHeader(req, "origin");
+  if (origin) return origin;
+
+  const referer = getHeader(req, "referer");
+  if (referer) {
+    try {
+      return new URL(referer).origin;
+    } catch {
+      return referer.slice(0, 120);
+    }
+  }
+
+  return getHeader(req, "host") ?? "";
+}
+
+function buildRequestFields(req?: Request): DiscordField[] {
+  if (!req) return [];
+
+  const context = getClientContext(req);
+  const ip = context.ip ?? "";
+  const geo = describeLocation(context);
+  const location =
+    geo && context.timezone ? `${geo} (${context.timezone})` : (geo ?? context.timezone ?? "");
+  const majorVersion = context.browserVersion?.split(".")[0];
+  const browserLabel = majorVersion ? `${context.browser} ${majorVersion}` : context.browser;
+  const device = `${context.device} · ${browserLabel} on ${context.os}`;
+  const origin = extractOrigin(req);
+  const language = context.language ?? "";
+
+  return [
+    ...(origin ? [{ name: "Origin", value: origin, inline: true }] : []),
+    ...(ip ? [{ name: "IP", value: ip, inline: true }] : []),
+    ...(location ? [{ name: "Location", value: location, inline: true }] : []),
+    { name: "Device", value: device, inline: true },
+    ...(language ? [{ name: "Language", value: language, inline: true }] : []),
+  ];
+}
+
 export async function sendDiscordAlert(alert: DiscordAlert): Promise<void> {
   try {
     if (!isDiscordConfigured()) return;
@@ -102,7 +147,7 @@ export async function sendDiscordAlert(alert: DiscordAlert): Promise<void> {
           color: COLORS[level],
           fields: (alert.fields ?? [])
             .filter((f) => f.value && f.value.trim() !== "")
-            .slice(0, 10)
+            .slice(0, 12)
             .map((f) => ({
               name: clean(f.name, 250),
               value: clean(f.value, 1000),
@@ -131,7 +176,7 @@ export async function sendDiscordAlert(alert: DiscordAlert): Promise<void> {
 }
 
 /** Convenience wrapper for unexpected server errors. */
-export function notifyServerError(params: { where: string; error: unknown }): void {
+export function notifyServerError(params: { where: string; error: unknown; req?: Request }): void {
   const err = params.error instanceof Error ? params.error : new Error(String(params.error));
   const message = redactSensitive(err.message).slice(0, 500);
   const stack = redactSensitive(err.stack ?? "")
@@ -139,12 +184,19 @@ export function notifyServerError(params: { where: string; error: unknown }): vo
     .slice(0, 6)
     .join("\n");
 
+  const reqUser = params.req?.user;
+  const reqFields = buildRequestFields(params.req);
+
   void sendDiscordAlert({
     title: "Server error",
     level: "error",
     description: stack ? `\`\`\`\n${stack.slice(0, 1500)}\n\`\`\`` : undefined,
     fields: [
       { name: "Where", value: params.where, inline: true },
+      ...(reqUser
+        ? [{ name: "User", value: `${reqUser.email} (${reqUser.id})`, inline: true }]
+        : []),
+      ...reqFields,
       { name: "Message", value: message },
     ],
     dedupeKey: `server:${params.where}:${message}`,
@@ -154,25 +206,24 @@ export function notifyServerError(params: { where: string; error: unknown }): vo
 /** Best-effort Discord notification when a user registers or logs in; never blocks auth. */
 export function notifyUserAuth(params: {
   action: "login" | "register";
+  userId?: string;
   email: string;
   name: string;
+  role?: string;
   method: string;
   req?: Request;
   title?: string;
 }): void {
-  const context = params.req ? getClientContext(params.req) : null;
-  const location = context ? (describeLocation(context) ?? context.ip ?? "") : "";
-  const device = context ? `${context.browser} on ${context.os}` : "";
-
   void sendDiscordAlert({
     title: params.title ?? (params.action === "register" ? "New user registered" : "User logged in"),
     level: "info",
     fields: [
       { name: "Name", value: params.name, inline: true },
       { name: "Email", value: params.email, inline: true },
+      ...(params.userId ? [{ name: "User ID", value: params.userId, inline: true }] : []),
       { name: "Method", value: params.method, inline: true },
-      ...(location ? [{ name: "Location", value: location, inline: true }] : []),
-      ...(device ? [{ name: "Device", value: device, inline: true }] : []),
+      ...(params.role ? [{ name: "Role", value: params.role, inline: true }] : []),
+      ...buildRequestFields(params.req),
     ],
   });
 }
@@ -183,13 +234,14 @@ export function notifySecurityEvent(params: {
   description?: string;
   level?: DiscordLevel;
   fields?: DiscordField[];
+  req?: Request;
   dedupeKey?: string;
 }): void {
   void sendDiscordAlert({
     title: params.title,
     description: params.description,
     level: params.level ?? "warning",
-    fields: params.fields,
+    fields: [...(params.fields ?? []), ...buildRequestFields(params.req)],
     dedupeKey: params.dedupeKey,
   });
 }

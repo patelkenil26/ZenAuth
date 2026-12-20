@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { Request } from "express";
 import { authenticator } from "otplib";
 import qrcode from "qrcode";
 import type { SelectUser } from "@repo/database/schema";
@@ -6,6 +7,7 @@ import { ApiError } from "../../../common/errors/api-error";
 import { redis } from "../../../common/config/redis";
 import { decrypt, encrypt, keyedHash } from "../../../common/utils/encryption";
 import { verifyMfaToken } from "../../../common/utils/jwt";
+import { notifySecurityEvent } from "../../../common/utils/discord";
 import { userRepository } from "../user.repository";
 
 // Accept ±2 time-steps to tolerate clock drift between the server and the user's phone
@@ -76,21 +78,41 @@ export const mfaService = {
     return { secret, qrCodeUrl: await qrcode.toDataURL(otpauthUrl), backupCodes };
   },
 
-  async verifyAndEnable(userId: string, code: string): Promise<void> {
+  async verifyAndEnable(userId: string, code: string, req?: Request): Promise<void> {
     const user = await requireUser(userId);
     if (user.mfaEnabled) throw ApiError.conflict("MFA is already enabled");
     if (!user.mfaSecret) throw ApiError.badRequest("MFA setup has not been initiated");
     if (!isTotpValid(user, code)) throw ApiError.badRequest("Invalid MFA code");
 
     await userRepository.update(userId, { mfaEnabled: true });
+
+    notifySecurityEvent({
+      title: "MFA enabled",
+      level: "info",
+      fields: [
+        { name: "Email", value: user.email, inline: true },
+        { name: "User ID", value: user.id, inline: true },
+      ],
+      req,
+    });
   },
 
-  async disable(userId: string, code: string): Promise<void> {
+  async disable(userId: string, code: string, req?: Request): Promise<void> {
     const user = await requireUser(userId);
     if (!user.mfaEnabled) throw ApiError.badRequest("MFA is already disabled");
 
     await verifyMfaCode(user, code);
     await userRepository.update(userId, { mfaEnabled: false, mfaSecret: null, backupCodes: null });
+
+    notifySecurityEvent({
+      title: "MFA disabled",
+      level: "warning",
+      fields: [
+        { name: "Email", value: user.email, inline: true },
+        { name: "User ID", value: user.id, inline: true },
+      ],
+      req,
+    });
   },
 
   /** Second step of login: exchanges the short-lived MFA challenge token + code for a verified user. */

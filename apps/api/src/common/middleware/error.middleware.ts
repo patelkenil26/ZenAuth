@@ -37,7 +37,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (!apiError) {
     // Unexpected error: log everything, tell the client nothing.
     logger.error("Unhandled exception", { err, method: req.method, url: req.originalUrl });
-    notifyServerError({ where: `${req.method} ${req.originalUrl}`, error: err });
+    notifyServerError({ where: `${req.method} ${req.originalUrl}`, error: err, req });
     return res.status(500).json({
       success: false,
       message: "Internal Server Error",

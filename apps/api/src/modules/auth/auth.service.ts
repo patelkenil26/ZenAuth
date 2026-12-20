@@ -1,3 +1,4 @@
+import type { Request } from "express";
 import { ApiError } from "../../common/errors/api-error";
 import type { EmailBrand } from "../../common/email/brand";
 import { emailService } from "../../common/email/email.service";
@@ -7,7 +8,7 @@ import { validateEmailSecurity } from "../../common/utils/email-validator";
 import type { SelectUser } from "@repo/database/schema";
 import { generateAccessToken, generateMfaToken, verifyRefreshToken } from "../../common/utils/jwt";
 import { burnPasswordCheck, comparePassword, hashPassword } from "../../common/utils/password";
-import { notifyUserAuth } from "../../common/utils/discord";
+import { notifySecurityEvent, notifyUserAuth } from "../../common/utils/discord";
 import { runSafely } from "../../common/utils/safe-async";
 import { restoreIfSoftDeleted } from "./account-recovery";
 import { REDIS_KEYS, TTL } from "./auth.constants";
@@ -33,7 +34,7 @@ export type BrandResolver = (userId: string) => Promise<EmailBrand | undefined>;
 
 export const authService = {
   /** `brand`: send the verification email as this app (sign-up from the app's own form). */
-  async register(input: RegisterInput, brand?: EmailBrand): Promise<PublicUser> {
+  async register(input: RegisterInput, brand?: EmailBrand, req?: Request): Promise<PublicUser> {
     const { name, email, username, phone, password } = input;
 
     const existing = await userRepository.findByAnyIdentifier({ email, username, phone });
@@ -62,9 +63,12 @@ export const authService = {
 
     notifyUserAuth({
       action: "register",
+      userId: user.id,
       name: user.name,
       email: user.email,
+      role: user.role,
       method: brand ? `Email & Password (${brand.name})` : "Email & Password",
+      req,
     });
 
     return toPublicUser(user);
@@ -259,7 +263,7 @@ export const authService = {
     void runSafely("Reset password email", emailService.sendResetPasswordEmail(email, rawToken, brand));
   },
 
-  async resetPassword(token: string, newPassword: string, brandFor?: BrandResolver): Promise<void> {
+  async resetPassword(token: string, newPassword: string, brandFor?: BrandResolver, req?: Request): Promise<void> {
     const user = await userRepository.findByValidResetToken(hashToken(token));
     if (!user) throw ApiError.badRequest("Invalid or expired reset token");
 
@@ -274,5 +278,15 @@ export const authService = {
 
     const brand = await brandFor?.(user.id);
     void runSafely("Password changed email", emailService.sendPasswordChangedEmail(user.email, brand));
+
+    notifySecurityEvent({
+      title: "Password reset completed",
+      level: "warning",
+      fields: [
+        { name: "Email", value: user.email, inline: true },
+        { name: "User ID", value: user.id, inline: true },
+      ],
+      req,
+    });
   },
 };

@@ -17,18 +17,18 @@ export const updateProfile = async (req: BodyRequest<UpdateProfileInput>, res: R
 };
 
 export const updatePassword = async (req: BodyRequest<UpdatePasswordInput>, res: Response) => {
-  await accountService.updatePassword(req.user!.id, req.body.oldPassword, req.body.newPassword);
+  await accountService.updatePassword(req.user!.id, req.body.oldPassword, req.body.newPassword, req);
   ApiResponse.ok(res, "Password updated successfully");
 };
 
 export const deleteAccount = async (req: Request, res: Response) => {
-  await accountService.deleteAccount(req.user!.id);
+  await accountService.deleteAccount(req.user!.id, req);
   clearRefreshTokenCookie(res);
   ApiResponse.ok(res, "Account deleted successfully");
 };
 
 export const requestDataExport = async (req: BodyRequest<DataExportRequestInput>, res: Response) => {
-  await accountService.requestDataExport(req.user!.id, req.body.password);
+  await accountService.requestDataExport(req.user!.id, req.body.password, req);
   ApiResponse.ok(res, "Data export requested. Please check your email for the download link.");
 };
 

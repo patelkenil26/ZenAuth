@@ -14,7 +14,7 @@ import type { ForgotPasswordInput, ResetPasswordInput, TokenParams } from "./dto
 import type { RegisterInput } from "./dto/register.dto";
 
 export const register = async (req: BodyRequest<RegisterInput>, res: Response) => {
-  const user = await authService.register(req.body);
+  const user = await authService.register(req.body, undefined, req);
   ApiResponse.created(res, "Registration successful. Please verify your email.", user);
 };
 
@@ -79,7 +79,7 @@ export const resetPassword = async (
   req: Request<TokenParams, unknown, ResetPasswordInput>,
   res: Response,
 ) => {
-  await authService.resetPassword(req.params.token, req.body.password);
+  await authService.resetPassword(req.params.token, req.body.password, undefined, req);
   ApiResponse.ok(res, "Password reset successful");
 };
 

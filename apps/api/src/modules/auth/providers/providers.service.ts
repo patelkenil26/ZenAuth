@@ -1,3 +1,4 @@
+import type { Request } from "express";
 import type { SelectUser } from "@repo/database/schema";
 import { ApiError } from "../../../common/errors/api-error";
 import { emailService } from "../../../common/email/email.service";
@@ -26,7 +27,7 @@ export const providersService = {
    *    attacker could pre-register the victim's email with their own password, wait for the victim to
    *    sign in with Google, and keep access ("pre-account takeover").
    */
-  async loginWithProvider(providerId: string, code: string): Promise<SelectUser> {
+  async loginWithProvider(providerId: string, code: string, req?: Request): Promise<SelectUser> {
     const provider = getProvider(providerId);
     const profile = await provider.getProfile(code);
 
@@ -65,9 +66,12 @@ export const providersService = {
       void runSafely("Welcome email", emailService.sendWelcomeEmail(user.email, user.name));
       notifyUserAuth({
         action: "register",
+        userId: user.id,
         name: user.name,
         email: user.email,
+        role: user.role,
         method: provider.displayName,
+        req,
       });
     }
 

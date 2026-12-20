@@ -1,3 +1,4 @@
+import type { Request } from "express";
 import { ApiError } from "../../common/errors/api-error";
 import { emailService } from "../../common/email/email.service";
 import { redis } from "../../common/config/redis";
@@ -29,7 +30,7 @@ export const accountService = {
     return { ...toPublicUser(user), ...(pendingEmail && { pendingEmail }) };
   },
 
-  async updatePassword(userId: string, oldPassword: string, newPassword: string): Promise<void> {
+  async updatePassword(userId: string, oldPassword: string, newPassword: string, req?: Request): Promise<void> {
     const user = await requireUser(userId);
     if (!user.password) throw ApiError.badRequest("You cannot change password for OAuth accounts.");
 
@@ -39,10 +40,20 @@ export const accountService = {
 
     await userRepository.update(userId, { password: await hashPassword(newPassword) });
     void runSafely("Password changed email", emailService.sendPasswordChangedEmail(user.email));
+
+    notifySecurityEvent({
+      title: "Password changed",
+      level: "warning",
+      fields: [
+        { name: "Email", value: user.email, inline: true },
+        { name: "User ID", value: user.id, inline: true },
+      ],
+      req,
+    });
   },
 
   /** Soft delete: recoverable by logging in within the recovery window. */
-  async deleteAccount(userId: string): Promise<void> {
+  async deleteAccount(userId: string, req?: Request): Promise<void> {
     const user = await requireUser(userId);
     await userRepository.update(userId, { deletedAt: new Date() });
     await sessionsService.revokeAll(userId);
@@ -54,6 +65,7 @@ export const accountService = {
         { name: "Email", value: user.email, inline: true },
         { name: "User ID", value: user.id, inline: true },
       ],
+      req,
     });
   },
 
@@ -83,7 +95,7 @@ export const accountService = {
   },
 
   /** Builds the export, parks it in Redis for 24h and emails a download link. */
-  async requestDataExport(userId: string, password: string | undefined): Promise<void> {
+  async requestDataExport(userId: string, password: string | undefined, req?: Request): Promise<void> {
     const user = await requireUser(userId);
 
     // Re-authentication ("sudo mode") before releasing personal data
@@ -131,6 +143,7 @@ export const accountService = {
         { name: "Email", value: user.email, inline: true },
         { name: "User ID", value: user.id, inline: true },
       ],
+      req,
     });
   },
 
